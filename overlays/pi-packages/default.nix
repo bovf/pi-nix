@@ -123,6 +123,10 @@ in {
         name = "badwater-screenshot";
         package = final.badwater-screenshot;
       };
+      ux-ui-agent-skills = {
+        name = "ux-ui-agent-skills";
+        package = final.ux-ui-agent-skills;
+      };
       badwater-video = {
         name = "badwater-video";
         package = final.badwater-video;

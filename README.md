@@ -157,6 +157,20 @@ checks the final integrated documentation.
 See [packaging, settings precedence, licenses, browser interface and bounded
 validation](docs/badwater-senior-swarm-packaging.md) for the producer contract.
 
+## UX/UI skills for Pi
+
+`packages.<linux-system>.ux-ui-agent-skills` / `piPackages.ux-ui-agent-skills`
+package the reviewed MIT upstream3.1.1 kit as **23** `ux-ui-` skills. Nine preserve
+user-only invocation; Claude-only critique/observe/scaffold-project stay omitted.
+The supporting immutable kit and scoped managed gate runner install no hooks,
+global instructions, agent profiles or MCP server. Source/library/axe data is
+local; there is no runtime installer/CDN fallback. The declared browser backend
+is Nix Chromium, not an inherited upstream Chrome/52-gate certification.
+[Scope, commands, safety, validation and updater](docs/ux-ui-agent-skills.md).
+This adds one data/skills export to the previously tested 23 native outputs;
+all prior Pi/dependency pins remain fixed in this follow-up. Heavy/Spy opt-in
+belongs to badwater-ai/the consumer, not this packaging flake.
+
 ## Consumer example
 
 ```nix
@@ -224,6 +238,7 @@ pi-goal
 badwater-senior-swarm / badwater-senior-swarm-browser (including axe-core)
 badwater-gitlab / badwater-screenshot
 badwater-video / badwater-craft-mcp
+ux-ui-agent-skills (23 portable skills + immutable kit/scoped QA runtime)
 ```
 
 Use this Nix workflow, not a global npm install or imperative `pi update`.

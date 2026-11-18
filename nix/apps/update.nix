@@ -79,6 +79,13 @@
 
         attr, file, field, got = sys.argv[1:5]
         path = Path(file)
+        if path.suffix == ".json":
+            import json
+            pin = json.loads(path.read_text())
+            assert field in pin and isinstance(pin[field], str)
+            pin[field] = got
+            path.write_text(json.dumps(pin, indent=2) + "\n")
+            raise SystemExit(0)
         text = path.read_text()
         body = r'(?:(?!^  [A-Za-z0-9_-]+ = ).)*?'
         pattern = rf'(^  {re.escape(attr)} = {body}{re.escape(field)} = )[^;]+(;)'
@@ -233,6 +240,28 @@
           resolve_build_hash "$attr" "$source_file" "npmDepsHash"
         }
 
+        update_ux_ui_skills() {
+          local release tag version rev source_meta source_path tmp
+          release=$(github_release "plugin87/ux-ui-agent-skills")
+          tag=$(echo "$release" | jq -er '.tag_name')
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected stable UX/UI tag" >&2; exit 1; }
+          version="''${tag#v}"
+          rev=$(git ls-remote --tags https://github.com/plugin87/ux-ui-agent-skills.git "refs/tags/$tag" "refs/tags/$tag^{}" | awk 'NR == 1 {rev=$1} /\^\{\}$/ {rev=$1} END {print rev}')
+          [[ "$rev" =~ ^[0-9a-f]{40}$ ]] || { echo "Cannot resolve immutable UX/UI release" >&2; exit 1; }
+          source_meta=$(nix store prefetch-file --unpack --json "https://github.com/plugin87/ux-ui-agent-skills/archive/$rev.tar.gz")
+          source_path=$(echo "$source_meta" | jq -er '.storePath')
+          jq -e --arg version "$version" '.version == $version' "$source_path/package.json" >/dev/null
+          tmp=$(mktemp -d)
+          jq -f pkgs/ux-ui-agent-skills/package-filter.jq "$source_path/package.json" > "$tmp/package.json"
+          (cd "$tmp" && npm install --package-lock-only --ignore-scripts --omit=dev --legacy-peer-deps --no-audit --no-fund >/dev/null)
+          fill_missing_integrities "$tmp/package-lock.json"
+          cp "$tmp/package-lock.json" pkgs/ux-ui-agent-skills/package-lock.json
+          jq -n --arg version "$version" --arg rev "$rev" --arg hash "$(echo "$source_meta" | jq -er '.hash')" \
+            '{version: $version, rev: $rev, hash: $hash, npmDepsHash: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}' > pkgs/ux-ui-agent-skills/pin.json
+          rm -rf "$tmp"
+          resolve_build_hash "ux-ui-agent-skills" "pkgs/ux-ui-agent-skills/pin.json" "npmDepsHash"
+        }
+
         update_release_input "pi-upstream" "earendil-works/pi"
         update_release_input "hunk" "modem-dev/hunk"
         nix flake update
@@ -254,8 +283,9 @@
         update_ponytail
         python3 ${./audit-rea-ghidra.py}
         update_pi_package "rea" "rea-agents" "pkgs/rea" "$(cat pkgs/rea/package-filter.jq)" "overlays/rea/default.nix"
+        update_ux_ui_skills
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

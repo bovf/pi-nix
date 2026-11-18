@@ -47,7 +47,7 @@ assert all(f'packages/{name}' not in core for name in ['protocol', 'client', 'se
 # Local packages still carry external dependencies: refresh axe and build every
 # advertised native runtime instead of freezing additions outside the old list.
 assert 'update_simple_npm "axe" "axe-core" "overlays/badwater-senior-swarm/default.nix"' in updater
-for name in ['badwater-video', 'badwater-craft-mcp', 'badwater-senior-swarm', 'badwater-senior-swarm-browser', 'badwater-gitlab', 'badwater-screenshot']:
+for name in ['badwater-video', 'badwater-craft-mcp', 'badwater-senior-swarm', 'badwater-senior-swarm-browser', 'badwater-gitlab', 'badwater-screenshot', 'ux-ui-agent-skills']:
     assert f'.#{name} ' in updater
 simple = 'update_simple_npm() {' + shell_section('        update_simple_npm() {', '        update_pi_package() {')
 with tempfile.TemporaryDirectory() as directory:
@@ -204,4 +204,25 @@ with tempfile.TemporaryDirectory() as directory:
     assert 'hash = "sha512-fixture";' in updated
     assert 'npmDepsHash = prev.lib.fakeHash;' in updated
     assert json.loads((tmp / "pkgs/rea/package-lock.json").read_text())["lockfileVersion"] == 3
-print("PASS: upstream input-owned core; fresh locks; rooted builds; stable release redirect; shared remote-pi host-peer normalization and copy-free lock; retired subagents alias patch; REA updater/filter/native optional lock coverage; axe/local-runtime updater coverage")
+# The additional GitHub-owned kit shares hash resolution without rewriting its source pin.
+assert 'update_ux_ui_skills() {' in updater and '\n        update_ux_ui_skills\n' in updater
+assert 'git ls-remote --tags https://github.com/plugin87/ux-ui-agent-skills.git' in updater
+assert 'jq -f pkgs/ux-ui-agent-skills/package-filter.jq' in updater
+ui_manifest = {"name": "fixture", "version": "1", "devDependencies": {"playwright": "1", "react": "2"}, "scripts": {"install": "unsafe"}, "bin": {"installer": "bin/cli.js"}}
+filtered = json.loads(subprocess.check_output(['jq', '-f', str(ROOT / 'pkgs/ux-ui-agent-skills/package-filter.jq')], input=json.dumps(ui_manifest), text=True))
+assert filtered == {"name": "fixture", "version": "1", "dependencies": {"react": "2"}}
+with tempfile.TemporaryDirectory() as directory:
+    tmp = Path(directory)
+    (tmp / 'pin.json').write_text(json.dumps({"rev": "retained", "npmDepsHash": "old"}))
+    subprocess.run(['bash', '-euc', '''
+        build_roots="$1"
+        nix() {
+          if test ! -e "$build_roots/called"; then
+            touch "$build_roots/called"
+            echo 'got: sha256-fixture'
+            return 1
+          fi
+        }
+    ''' + rooted_build + '\nresolve_build_hash ux-ui-agent-skills "$build_roots/pin.json" npmDepsHash\n', 'test', str(tmp)], check=True)
+    assert json.loads((tmp / 'pin.json').read_text()) == {"rev": "retained", "npmDepsHash": "sha256-fixture"}
+print("PASS: upstream-owned core; fresh locks/vendor exclusion; rooted builds; stable releases; host peers; REA and UX/UI shared filters/hash resolution; complete updater coverage")

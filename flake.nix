@@ -42,6 +42,7 @@
     seniorSwarmOverlay = import ./overlays/badwater-senior-swarm {};
     gitlabOverlay = import ./overlays/badwater-gitlab {};
     screenshotOverlay = import ./overlays/badwater-screenshot {};
+    uxUiSkillsOverlay = import ./overlays/ux-ui-agent-skills {};
 
     defaultOverlay = final: prev:
       (piVimOverlay final prev)
@@ -52,7 +53,8 @@
       // (reaOverlay final prev)
       // (seniorSwarmOverlay final prev)
       // (gitlabOverlay final prev)
-      // (screenshotOverlay final prev);
+      // (screenshotOverlay final prev)
+      // (uxUiSkillsOverlay final prev);
   in {
     overlays = {
       default = defaultOverlay;
@@ -65,6 +67,7 @@
       badwater-senior-swarm = seniorSwarmOverlay;
       badwater-gitlab = gitlabOverlay;
       badwater-screenshot = screenshotOverlay;
+      ux-ui-agent-skills = uxUiSkillsOverlay;
     };
 
     packages = forAllSystems (system: let
@@ -82,7 +85,7 @@
         default = pkgs.pi-coding-agent;
       }
       // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        inherit (pkgs) badwater-video badwater-craft-mcp badwater-senior-swarm-browser badwater-screenshot;
+        inherit (pkgs) badwater-video badwater-craft-mcp badwater-senior-swarm-browser badwater-screenshot ux-ui-agent-skills;
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
         inherit (pkgs) rea;
@@ -142,6 +145,7 @@
       }
       // nixpkgs.lib.optionalAttrs (system != "aarch64-darwin") {
         badwater-video = self.packages.${system}.badwater-video;
+        ux-ui-agent-skills = self.packages.${system}.ux-ui-agent-skills;
         badwater-senior-swarm-browser = self.packages.${system}.badwater-senior-swarm-browser;
         badwater-screenshot =
           pkgs.runCommand "badwater-screenshot-tests" {
