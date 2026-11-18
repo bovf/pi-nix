@@ -58,27 +58,27 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1792888980,
-        "narHash": "sha256-uYj+01W3f9TE9oKIW/2kVERnJIUsB/r4BcGDbnhkS/Y=",
+        "lastModified": 1794417107,
+        "narHash": "sha256-aa1oxfN/310nNKnurTyKh5RsaFmgEOKf5n2DFm0vtKk=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "9cca76fbf700217b574dfcdd4fe56c5b4388240b",
+        "rev": "03f7ea41946da29e6e814165af70247fdca03912",
         "type": "github"
       },
       "original": {
         "owner": "modem-dev",
-        "ref": "v0.24.1",
+        "ref": "v0.25.0",
         "repo": "hunk",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1793795574,
-        "narHash": "sha256-pgG/CO+txdf2sA2z6DsM+2G3F9ajfIp/3BMC4wfKMDY=",
+        "lastModified": 1794840529,
+        "narHash": "sha256-ySrWnmZB5UsZTYGHHnBjllT05O5iFjElCRS+mabtfP0=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "13e53762c5afaf384d4614e94527a9ccfafe41d0",
+        "rev": "e21fec321d73511849707a7585e4ea155ee4bf40",
         "type": "github"
       },
       "original": {
@@ -112,16 +112,16 @@
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1793615901,
-        "narHash": "sha256-eH3RuypmXeayuZ9lEag6KW3m2LSM4bDc4ogyHxjZMNI=",
+        "lastModified": 1794312108,
+        "narHash": "sha256-0dKtABQqfvCLF0WOydu5rpycMqC+N8Pc9Ex4BWKElyw=",
         "owner": "earendil-works",
         "repo": "pi",
-        "rev": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+        "rev": "b4afdddf44e059c67ccf5097e5317d913521b470",
         "type": "github"
       },
       "original": {
         "owner": "earendil-works",
-        "ref": "v1.5.0",
+        "ref": "v1.5.2",
         "repo": "pi",
         "type": "github"
       }

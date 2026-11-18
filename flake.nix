@@ -5,12 +5,12 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     pi-upstream = {
-      url = "github:earendil-works/pi/v1.5.0";
+      url = "github:earendil-works/pi/v1.5.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     hunk = {
-      url = "github:modem-dev/hunk/v0.24.1";
+      url = "github:modem-dev/hunk/v0.25.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

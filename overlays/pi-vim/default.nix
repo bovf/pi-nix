@@ -4,11 +4,11 @@
 final: prev: {
   pi-vim = prev.stdenvNoCC.mkDerivation {
     pname = "pi-vim";
-    version = "0.14.2";
+    version = "0.16.0";
 
     src = prev.fetchurl {
-      url = "https://registry.npmjs.org/pi-vim/-/pi-vim-0.14.2.tgz";
-      hash = "sha512-CFSKJvOCNToueIMyBgsujT+gHa4sAlLOnT4VYZ6iCGKJ7M24eCVWFKKnnMt6tmP1rDE6T7k/AqBrb6LWzCzRaQ==";
+      url = "https://registry.npmjs.org/pi-vim/-/pi-vim-0.16.0.tgz";
+      hash = "sha512-s8dH2R4OOmviGi5TvcqMk/N4obBPxbQZhucVmfMShxPu+uHJMu5nIs8f13wH5BIMz6mitmZfwgtPHoxONPJoYQ==";
     };
 
     sourceRoot = "package";

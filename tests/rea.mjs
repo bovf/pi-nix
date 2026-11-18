@@ -73,7 +73,7 @@ const transcript = await withStdioMcp(`${pkg}/bin/rea`, ["mcp"], async (request,
   assert.equal(initialized.serverInfo.version, manifest.version);
   const listed = await request("tools/list", {});
   assert.deepEqual(listed.tools.map(t => t.name).sort(), catalog.tools.map(t => t.name).sort());
-  assert.equal(listed.tools.length, 229);
+  assert.equal(listed.tools.length, 255);
   const actual = new Map(listed.tools.map(t => [t.name, t]));
   for (const tool of catalog.tools) {
     assert.deepEqual(actual.get(tool.name), tool, tool.name);
@@ -89,4 +89,4 @@ writeFileSync("synthetic-app/index.js", 'export function fixtureAdd(a, b) { retu
 const inspection = run("analyze-javascript-application", `${process.cwd()}/synthetic-app`, "--json");
 assert.match(inspection, /fixtureAdd|index.js/);
 writeFileSync("rea-mcp-transcript.json", JSON.stringify(transcript, null, 2));
-console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 229-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);
+console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 255-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);

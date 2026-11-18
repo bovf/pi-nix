@@ -35,10 +35,11 @@ assert 'attrs.pname == "pi-workspace-packages"' in core
 assert 'prev.lib.strings.addContextFrom lock' in core
 assert all(field not in core for field in ['npmDepsHash', 'modelData', 'buildNpmPackage'])
 assert 'for workspace in durable chord;' in core
-assert 'pack_package packages/schema schema' in core
-assert '"node_modules/@earendil-works/pi-schema" = "${compiled}/schema.tgz";' in core
-assert 'Upstream now supplies pi-schema; retire its local artifact bridge' in core
-assert 'Upstream now packs pi-schema; retire its local artifact bridge' in core
+# Pi 1.5.2 owns schema packing/mapping; retain its installed validation gate.
+assert 'pack_package packages/schema schema' not in core
+assert 'importNpmLock =' not in core
+assert 'schema.tgz' not in core
+assert 'Upstream now packs Durable/Chord; retire the corresponding local artifact bridge' in core
 assert 'tests/core-schema.mjs' in core
 assert 'pack_package packages/chord chord' in core
 assert all(f'packages/{name}' not in core for name in ['protocol', 'client', 'server'])
@@ -69,12 +70,15 @@ with tempfile.TemporaryDirectory() as directory:
     (package / "package.json").write_text(json.dumps({"name": "fixture", "version": "1.0.0"}))
     for lock in ("package-lock.json", "npm-shrinkwrap.json"):
         (package / lock).write_text("stale published lock")
+    (package / "node_modules").mkdir()
+    (package / "node_modules/vendor-marker").write_text("stale bundled dependency")
     refresh = "rm -f " + shell_section('          rm -f', '          fill_missing_integrities "$tmp/package/package-lock.json"')
     subprocess.run(["bash", "-euc", '''
         tmp="$1"
         npm() {
           test ! -e package-lock.json
           test ! -e npm-shrinkwrap.json
+          test ! -e node_modules
           test "$*" = 'install --package-lock-only --ignore-scripts --omit=dev --legacy-peer-deps --no-audit --no-fund'
           echo '{"lockfileVersion":3}' > package-lock.json
         }
@@ -159,7 +163,7 @@ rea_root = rea_lock["packages"][""]
 assert rea_root["dependencies"]["@lydell/node-pty"] == "1.1.0"
 assert not any(rea_root.get(field) for field in ["devDependencies", "optionalDependencies"])
 assert not any(key.endswith("node_modules/frida") for key in rea_lock["packages"])
-filtered = json.loads(subprocess.check_output(["jq", "-f", str(ROOT / "pkgs/rea/package-filter.jq")], input=json.dumps({"name": "fixture", "dependencies": {"kept": "^1"}, "optionalDependencies": {"frida": "1"}, "devDependencies": {"dev": "2"}, "scripts": {"install": "download"}, "allowScripts": {"frida": True}}), text=True))
+filtered = json.loads(subprocess.check_output(["jq", "-f", str(ROOT / "pkgs/rea/package-filter.jq")], input=json.dumps({"name": "fixture", "dependencies": {"kept": "^1"}, "optionalDependencies": {"frida": "1"}, "devDependencies": {"dev": "2"}, "scripts": {"install": "download"}, "allowScripts": {"frida": True}, "bundleDependencies": ["kept"], "bundledDependencies": ["kept"]}), text=True))
 assert filtered == {"name": "fixture", "dependencies": {"kept": "^1"}}
 # Exercise the real shared updater against a private REA archive/recipe, with
 # registry/npm/Nix boundaries mocked. This catches a recipe-location/hash seam
@@ -172,6 +176,8 @@ with tempfile.TemporaryDirectory() as directory:
     package.mkdir(parents=True)
     (package / "package.json").write_text(json.dumps({"name": "rea-agents", "version": "9.0.0", "dependencies": {"kept": "^1"}, "optionalDependencies": {"frida": "1"}, "scripts": {"install": "download"}}))
     (package / "npm-shrinkwrap.json").write_text("stale")
+    (package / "node_modules").mkdir()
+    (package / "node_modules/vendor-marker").write_text("untrusted prepacked dependency")
     with tarfile.open(tmp / "archive.tgz", "w:gz") as archive:
         archive.add(package, arcname="package")
     (tmp / "overlays/rea").mkdir(parents=True)
@@ -184,6 +190,7 @@ with tempfile.TemporaryDirectory() as directory:
         npm() {
           test ! -e npm-shrinkwrap.json
           test ! -e package-lock.json
+          test ! -e node_modules
           test "$*" = 'install --package-lock-only --ignore-scripts --omit=dev --legacy-peer-deps --no-audit --no-fund'
           jq -e '.dependencies.kept == "^1" and .optionalDependencies == null and .scripts == null' package.json >/dev/null
           printf '%s' '{"lockfileVersion":3}' > package-lock.json

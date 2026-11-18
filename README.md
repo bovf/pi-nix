@@ -52,7 +52,7 @@ packages.x86_64-linux.rea
 ```
 
 `pi-coding-agent` uses the official `earendil-works/pi` flake's Nix recipe,
-locked to Pi **1.5.0** (`f9a26365568127461c47a07a37dcb42c140a3ac5`). The
+locked to Pi **1.5.2** (`b4afdddf44e059c67ccf5097e5317d913521b470`). The
 `pi-upstream` input selects stable release tags and follows this flake's nixpkgs.
 The operator approved leaving the lagging `stable` branch. The updater now resolves
 Pi/Hunk stable tags before locking, rather than selecting Hunk's beta main.
@@ -60,15 +60,14 @@ Upstream owns Node 22, source/install locks, catalog hydration and install check
 there is no second local core recipe or independently updated core hash.
 
 A uniquely matched workspace-install hook packs the upstream build's compiled
-schema/Durable/Chord artifacts in the same host output. Pi 1.5's recipe omits
-schema from its install source mapping; the thin bridge supplies that compiled
-archive through the existing importNpmLock interface, with obsolescence guards
-and an installed validation probe. Locked metadata/Nix context bind every artifact
+Durable/Chord artifacts in the same host output, with an obsolescence guard.
+Pi 1.5.2 now owns schema packing/install mapping, so its obsolete local bridge is
+retired; the installed schema validation probe remains mandatory. Locked metadata/Nix context bind every artifact
 to that compilation, without a second core recipe or registry substitute.
 Pi 1.2 removed experimental server/client/protocol workspaces. With approval,
 their packing and Unix-handshake contract are retired; supported native SDK,
 child/preload/host-peer controls and actual bundled CLI RPC remain required.
-Subagents 0.85.0 uses native SDK sessions, not the retired Unix transport.
+Subagents 0.89.0 uses native SDK sessions, not the retired Unix transport.
 Pi1.3 fixed the stale install probe upstream, so its local substitution stays retired.
 Native install, SDK and actual footer gates remain mandatory. [Current update and limits](docs/update-2026-11-05.md).
 
@@ -254,7 +253,17 @@ remove that directory when the outputs are no longer needed.
 `pi-search` and `pi-search-mcp` remain local code and are build-validated against
 the refreshed nixpkgs dependencies without an invented upstream version.
 
-### Current integration candidate (2026-11-05)
+### Current private candidate (2026-11-18)
+
+The full refresh selects official Pi **1.5.2**, all owned releases/eleven managed
+locks, and new nixpkgs/Hunk dependencies. All 23 native exports, native checks and
+private installed CLI/SDK/resource tests pass. REA6.9's bundled dependencies are
+re-resolved with integrity; schema packing returns to upstream ownership.
+[Versions, repairs, evidence and limits](docs/update-2026-11-18.md). Publish only
+`chore/update-ai-tooling-2026-11-18`; mains/public mirrors and activation remain
+approval-gated. ArtCraft pins are held. Consumer-followed acceptance is separate.
+
+### Historical integration candidate (2026-11-05)
 
 The full updater selects official stable Pi **1.5.0**, all registered package
 releases and 11 managed npm locks; all 23 native exports build. The update includes
@@ -537,7 +546,7 @@ pi-goal
 
 ## REA native/static reverse engineering
 
-`packages.x86_64-linux.rea` / `overlays.rea` exports `rea` **6.8.0**, the
+`packages.x86_64-linux.rea` / `overlays.rea` exports `rea` **6.9.0**, the
 verified stable `rea-agents` npm release from [morluto/rea](https://github.com/morluto/rea).
 It is a standalone CLI/MCP package, **not** a Pi extension/registry entry.
 Manual stdio MCP interface: command `${rea}/bin/rea`, arguments `["mcp"]`.
@@ -549,10 +558,10 @@ not to this flake; package installation does not configure any agent.
 The approved free Linux bundle supplies a REA-only Ghidra 12.1.4/JDK21 pin,
 Rizin 0.9.1, GNU binutils 2.46, procps/util-linux, built-in static JS/Electron/.NET and
 artifact parsers, plus the real integrity-pinned native `@lydell/node-pty` addon.
-Node22.23.4 satisfies REA's engine bound; current nixpkgs Node24.21 does not.
+Managed Node22.23.5 satisfies REA's declared engine bound.
 **Frida, Android, firmware extraction engines, browsers, packet/signal capture
 backends and pwntools/pwndbg/GDB are intentionally omitted.** Hopper/IDA/Kuna
-and proprietary licenses/installers are not supplied. The full 229-tool catalog
+and proprietary licenses/installers are not supplied. The full 255-tool catalog
 and six prompts remain discoverable; availability/error reporting is not a
 claim that every tool can run. No capture/ptrace permissions, services or host
 policy changes are made. Active operations still need explicit task approval.

@@ -2,24 +2,26 @@
 
 ## Stable authority and package sources
 
-REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 6.8.0**.
-On 2026-10-29, npm's authoritative `latest` metadata and GitHub's latest stable
-release agreed: tag `rea-agents-6.8.0`, release commit
-`160d821ac9a0310afcb8d1fc427862dd6508add5` (published 2026-10-25).
+REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 6.9.0**.
+On 2026-11-18, npm's authoritative `latest` metadata and GitHub's latest stable
+release agree: tag `rea-agents-6.9.0`, release commit
+`d74549e495c58eb4a560279fd9f05508401ea0a0` (published 2026-11-12).
 The compiled npm archive is the build source, not repository main or an
 unverified similarly named project:
 
-- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-6.8.0.tgz`
-- SHA512: `9QDeRnGqEDzABZyr04eLnBXBv/c6I9/TWu/6M0MD4pEfkySI/BIgwTODIbAReX3C1x6hjw9+Jlx4A2yUSPZ9ww==`
-- Refreshed Nix dependency cache: `sha256-aFeNvUbrV8GAAZdOmvZco29MIUm6OFkX+/eeYlvkRI0=`
+- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-6.9.0.tgz`
+- SHA512: `KqDn1UR5BMqHoQ3MGAnPuWiSKwgdFaz1L/uUNgrKt+1W8kPtgYP8AWEOXIF1lDIOBVyPuYIIst2iamo1Wf3r8g==`
+- Refreshed Nix dependency cache: `sha256-8oAv2KsnzLEZJwAi8lrgP5XoLL3KomJRTcQaRf5Yy3o=`
 - Managed lock: `pkgs/rea/package-lock.json`; normalization shared with updater:
   `pkgs/rea/package-filter.jq`.
 
-Main's package metadata is not stable release authority: for example it declares
-Playwright1.64.1/Zod4.6.6 while this release declares1.58.2/4.4.3. Dependency
-constraints come from the release manifest. The fresh managed lock retains
-154 dependency entries, including optional PTY platform packages, and excludes
-optional Frida and development dependencies. All lifecycle scripts are disabled;
+Main's package metadata is not stable release authority; dependency constraints
+come from this release's manifest. The fresh managed lock retains 146 dependency
+entries, including optional PTY platform packages, and excludes optional Frida and
+development dependencies. Upstream 6.9 bundles node_modules; the updater/build
+remove that vendor tree and bundling declarations before fresh integrity-locked
+registry resolution. Missing registry URLs must fail, never become an empty-cache
+exception. All lifecycle scripts are disabled;
 no Frida/browser/native-addon downloader is invoked. The real
 `@lydell/node-pty-linux-x64@1.1.0` archive has integrity
 `sha512-NcNqRTD14QT+vXcEuqSSvmWY+0+WUBn2uRE8EN0zKtDpIEr9d+YiFj16Uqds6QfcLCHfZmC+Ls7YzwTaqDnanA==`.
@@ -27,7 +29,7 @@ AutoPatchelf binds its ELF dependencies to Nix libstdc++/libgcc. Importing the
 installed package loads that addon without attaching to or spawning a target.
 
 Node must satisfy `^22.23.4 || ^24.22.1 || >=26.12.1`. The recipe explicitly
-selects nixpkgs Node22 (currently22.23.4). Node24.21.0 is not acceptable. The
+selects nixpkgs Node22 (currently22.23.5). A Node outside the declared bound is not acceptable. The
 installed test checks the actual process version against the manifest's bound.
 
 ## Export and runtime discovery
@@ -42,7 +44,7 @@ server is selected. Skill plus references:
 | Bundled/discovered backend | Selected version | Purpose |
 | --- | --- | --- |
 | Ghidra (REA-only pin) | 12.1.4 | Deep native static analysis, matches REA's verified12.1.4 bridge |
-| OpenJDK | 21.0.12.1+1 | Full JDK for Ghidra bridge/Java probes |
+| OpenJDK | 21.0.13.0.2+1 | Full JDK for Ghidra bridge/Java probes |
 | Rizin | 0.9.1 | Explicit one-shot native static commands |
 | GNU binutils | 2.46 | objdump static inspection |
 | procps | 4.0.7 | Required owned-process identity checks |
@@ -52,7 +54,7 @@ The wrapper prefixes these tool paths (plus Bash), and sets defaults for
 `GHIDRA_INSTALL_DIR`, `JAVA_HOME`, and `REA_ANALYSIS_PROVIDER=ghidra`. Explicit
 caller environment selections remain possible; unapproved overrides are not a
 validated backend configuration. New nixpkgs supplies Ghidra12.2/JDK25, outside
-REA6.8's accepted12.1.x line. The operator approved a REA-only12.1.4/JDK21 pin;
+REA6.9's accepted12.1.x line. The operator approved a REA-only12.1.4/JDK21 pin;
 other consumers retain new nixpkgs Ghidra. The exact stable tag/archive/digest is
 recorded in [`ghidra.json`](../overlays/rea/ghidra.json). Its raw SHA256 matches
 the official GitHub asset metadata and the archive is hash-checked by Nix.
@@ -72,8 +74,10 @@ Built-in static JavaScript/Electron, .NET and artifact-format parsers need no
 proprietary engine. Optional Frida, Android engines/devices/resources, firmware
 extraction engines, browser, packet/signal capture backends, and
 pwntools/pwndbg/GDB are intentionally **not** installed. Hopper, IDA, Kuna, JEB
-and their installers/licenses are not acquired. All229 tool definitions and six
-prompts remain advertised, including tools needing those unavailable backends;
+and their installers/licenses are not acquired. All255 tool definitions and six
+prompts remain advertised, including tools needing those unavailable backends.
+New build-computer/catalog entries do not install agentenv/Docker or authorize
+model endpoints, captures, downloads, execution or credentials. For all entries,
 use actual tool availability/errors, not catalog size, to judge support.
 
 ## Immutable store, safety and policy boundary
@@ -109,7 +113,7 @@ reject unsupported-platform opt-ins without forcing this package when disabled.
 `nix build .#checks.x86_64-linux.rea --no-link` is the package itself, with
 mandatory installed checks. `tests/rea.mjs` checks startup/help/version, exact
 Node bound, Ghidra-scoped read-only health, refused mutation/installer commands,
-real native PTY import and absent Frida, actual stdio initialize/list229 exact
+real native PTY import and absent Frida, actual stdio initialize/list255 exact
 definitions/schemas and six prompts, read-only settings, and synthetic JS
 inspection. Expected JS progress events are not MCP stderr; MCP must exit0 with
 zero stderr. `tests/rea-native.mjs` assembles/links a tiny synthetic ELF without
@@ -145,6 +149,6 @@ license grants no proprietary engine entitlement and does not relicense tools.
 
 Current bounded acceptance is x86_64 Linux synthetic/static only. It is not
 live-process, network/browser, capture/device, credentials, proprietary-engine,
-all-format, all229-tool, interactive or non-native-platform acceptance. Global
+all-format, all255-tool, interactive or non-native-platform acceptance. Global
 doctor may correctly report unhealthy because optional engines/client
 registrations are absent; the selected Ghidra scope is checked independently.

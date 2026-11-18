@@ -1,5 +1,5 @@
 {}: final: prev: let
-  # REA 6.8 accepts only 12.1.x; keep this backend scoped, not a global rollback.
+  # REA 6.9 accepts only 12.1.x; keep this backend scoped, not a global rollback.
   pin = builtins.fromJSON (builtins.readFile ./ghidra.json);
   ghidra = (prev.ghidra-bin.override {openjdk25 = prev.openjdk21;}).overrideAttrs (old: {
     version = pin.version;
@@ -28,14 +28,14 @@
 in {
   rea = prev.buildNpmPackage rec {
     pname = "rea";
-    version = "6.8.0";
+    version = "6.9.0";
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/rea-agents/-/rea-agents-${version}.tgz";
-      hash = "sha512-9QDeRnGqEDzABZyr04eLnBXBv/c6I9/TWu/6M0MD4pEfkySI/BIgwTODIbAReX3C1x6hjw9+Jlx4A2yUSPZ9ww==";
+      hash = "sha512-KqDn1UR5BMqHoQ3MGAnPuWiSKwgdFaz1L/uUNgrKt+1W8kPtgYP8AWEOXIF1lDIOBVyPuYIIst2iamo1Wf3r8g==";
     };
     nodejs = prev.nodejs_22;
     sourceRoot = "package";
-    npmDepsHash = "sha256-aFeNvUbrV8GAAZdOmvZco29MIUm6OFkX+/eeYlvkRI0=";
+    npmDepsHash = "sha256-8oAv2KsnzLEZJwAi8lrgP5XoLL3KomJRTcQaRf5Yy3o=";
     dontNpmBuild = true;
     npmFlags = ["--ignore-scripts" "--omit=dev" "--legacy-peer-deps"];
     nativeBuildInputs = [prev.makeWrapper prev.jq prev.autoPatchelfHook];
@@ -44,6 +44,8 @@ in {
       ${prev.jq}/bin/jq -f ${../../pkgs/rea/package-filter.jq} package.json > package.json.nix
       mv package.json.nix package.json
       rm -f npm-shrinkwrap.json
+      # Resolve only integrity-locked registry dependencies, not upstream's vendor tree.
+      rm -rf node_modules
       cp ${../../pkgs/rea/package-lock.json} package-lock.json
     '';
     installPhase = ''

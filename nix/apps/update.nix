@@ -200,8 +200,9 @@
           curl -fsSL "$tarball" | tar -xz -C "$tmp"
           jq "$package_filter" "$tmp/package/package.json" > "$tmp/package/package.json.nix"
           mv "$tmp/package/package.json.nix" "$tmp/package/package.json"
-          # Published locks can freeze transitive dependencies even on unchanged releases.
+          # Published locks/vendor trees can freeze dependencies or omit registry integrity.
           rm -f "$tmp/package/package-lock.json" "$tmp/package/npm-shrinkwrap.json"
+          rm -rf "$tmp/package/node_modules"
           (cd "$tmp/package" && npm install --package-lock-only --ignore-scripts --omit=dev --legacy-peer-deps --no-audit --no-fund >/dev/null)
           fill_missing_integrities "$tmp/package/package-lock.json"
           cp "$tmp/package/package-lock.json" "$lock_dir/package-lock.json"
