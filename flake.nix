@@ -104,7 +104,7 @@
             export HOME="$TMPDIR/home" PI_OFFLINE=1
             mkdir -p "$HOME" "$TMPDIR/work"
             cd "$TMPDIR/work"
-            timeout 120 node ${./tests/openai-context.mjs} ${core} ${self.packages.${system}.pi-subagents} ${./overlays/pi-coding-agent/openai-codex-context.json}
+            timeout 120 node ${./tests/openai-context.mjs} ${core} ${self.packages.${system}.pi-subagents} ${./overlays/pi-coding-agent/openai-codex-context.json} ${./tests/fixtures/gpt62-catalog.json}
             touch "$out"
           '';
         archimedes-footer = self.packages.${system}.pi-archimedes;

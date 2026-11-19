@@ -83,6 +83,9 @@ The core package exports reviewed `openaiCodexContextWindows` metadata for
 `badwater-ai`'s opt-in `badwater.ai.pi.openai.maxContext` policy. It does not
 patch the core/provider or change default limits for other consumers.
 [Audited models, retirement caveats and native regression](docs/openai-context.md).
+The 2026-11-19 review adds GPT6.2 Astra/Sol at1,050,000 with150k compaction reserve;
+the release catalog stays pinned and cached discovery is tested separately. No
+provider/model choice, authentication or live account entitlement is changed.
 Run `nix build .#checks.x86_64-linux.openai-context --no-link`; this is offline
 metadata/SDK/native-child acceptance, not authenticated 1M backend acceptance.
 
