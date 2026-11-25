@@ -1,7 +1,7 @@
 // Run with Node in a PRIVATE filesystem + network namespace, exposing only
 // /nix/store, this test and a writable empty HOME/cwd (see README). Network-only
 // isolation is insufficient: extensions can discover absolute paths/Unix sockets.
-// Actual packaged CLI RPC startup/shutdown; no prompts, models or service calls.
+// Actual packaged CLI RPC startup/shutdown; no prompts or provider/service calls.
 import assert from "node:assert/strict";
 import { access, readFile, mkdir, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
@@ -43,7 +43,8 @@ const fixtureSettings = JSON.stringify({ ...settings, extensions: [...(settings.
 await writeFile(settingsPath, fixtureSettings);
 let run;
 try {
-  run = spawnSync(`${core}/bin/pi`, ["--offline", "--mode", "rpc", "--no-session", "--approve"], {
+  // Pi 1.6 reports missing selection in RPC. Select catalog metadata only; never submit a prompt.
+  run = spawnSync(`${core}/bin/pi`, ["--offline", "--mode", "rpc", "--no-session", "--approve", "--model", "openai/gpt-6.1-sol"], {
     input: '{"id":"resources","type":"get_commands"}\n', encoding: "utf8", timeout: 60_000,
     maxBuffer: 16 * 1024 * 1024,
   });
