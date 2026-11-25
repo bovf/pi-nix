@@ -20,16 +20,16 @@ for (const [name, args, pattern] of [
   assert.equal(result.raw_result.exit_code, 0);
   assert.equal(result.raw_result.stderr, "");
   assert.equal(result.raw_result.artifact_changed, false);
-  assert.equal(result.subject.digest.sha256, before);
+  assert.equal(result.subject.identity.sha256, before, `${name}: ${JSON.stringify(result.subject)}`);
   assert.match(result.raw_result.stdout, pattern);
   writeFileSync(`rea-${name}.json`, JSON.stringify(result, null, 2));
 }
 const ghidra = run("analyze", target, "--provider", "ghidra");
-assert.equal(ghidra.subject.format, "elf");
-assert.equal(ghidra.subject.digest.sha256, before);
+assert.equal(ghidra.subject.identity.format, "elf");
+assert.equal(ghidra.subject.identity.sha256, before, `ghidra: ${JSON.stringify(ghidra.subject)}`);
 const provider = ghidra.analysis_profile.parameters.upstream_analysis_profile.provider;
 assert.equal(provider.id, "ghidra");
-assert.equal(provider.version, "12.1.4");
+assert.equal(provider.version, "12.2");
 assert.equal(ghidra.normalized_result.procedure_count, 1);
 assert.ok(ghidra.normalized_result.segments.some(segment => segment.name === ".text"));
 assert.equal(digest(), before, "static providers changed the synthetic artifact");

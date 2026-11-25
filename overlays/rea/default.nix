@@ -1,7 +1,7 @@
 {}: final: prev: let
-  # REA 6.9 accepts only 12.1.x; keep this backend scoped, not a global rollback.
+  # REA 6.10 verifies Ghidra 12.2; keep the backend and JDK scoped to REA.
   pin = builtins.fromJSON (builtins.readFile ./ghidra.json);
-  ghidra = (prev.ghidra-bin.override {openjdk25 = prev.openjdk21;}).overrideAttrs (old: {
+  ghidra = prev.ghidra-bin.overrideAttrs (old: {
     version = pin.version;
     versiondate = pin.versionDate;
     src = prev.fetchurl {inherit (pin) url hash;};
@@ -28,14 +28,14 @@
 in {
   rea = prev.buildNpmPackage rec {
     pname = "rea";
-    version = "6.9.0";
+    version = "6.10.1";
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/rea-agents/-/rea-agents-${version}.tgz";
-      hash = "sha512-KqDn1UR5BMqHoQ3MGAnPuWiSKwgdFaz1L/uUNgrKt+1W8kPtgYP8AWEOXIF1lDIOBVyPuYIIst2iamo1Wf3r8g==";
+      hash = "sha512-3AWrfFEXppvC98FWhZR2Tzulnqs5xJQrSKmAub6+QME/I58Pr3h8pHqqwM30z2DvlnIx/8Hsu8woMngfi4SNyg==";
     };
     nodejs = prev.nodejs_22;
     sourceRoot = "package";
-    npmDepsHash = "sha256-8oAv2KsnzLEZJwAi8lrgP5XoLL3KomJRTcQaRf5Yy3o=";
+    npmDepsHash = "sha256-pJeRjjoCqQPLdDrEM3MDz6uInluFG7Hv4YQLF0p+9fI=";
     dontNpmBuild = true;
     npmFlags = ["--ignore-scripts" "--omit=dev" "--legacy-peer-deps"];
     nativeBuildInputs = [prev.makeWrapper prev.jq prev.autoPatchelfHook];
@@ -69,21 +69,21 @@ in {
       These distribution constraints override acquisition/setup advice below.'
       makeWrapper ${nodejs}/bin/node "$out/bin/rea" \
         --add-flags "$out/lib/rea/scripts/rea.mjs" \
-        --prefix PATH : ${prev.lib.makeBinPath [prev.procps prev.util-linux prev.binutils prev.rizin prev.openjdk21 prev.bash]} \
+        --prefix PATH : ${prev.lib.makeBinPath [prev.procps prev.util-linux prev.binutils prev.rizin prev.openjdk25 prev.bash]} \
         --set-default GHIDRA_INSTALL_DIR ${ghidra}/lib/ghidra \
-        --set-default JAVA_HOME ${prev.openjdk21} \
+        --set-default JAVA_HOME ${prev.openjdk25} \
         --set-default REA_ANALYSIS_PROVIDER ghidra \
         --set PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD 1
       # Nix owns installation/configuration; these upstream commands mutate it.
       substituteInPlace "$out/lib/rea/scripts/rea.mjs" \
-        --replace-fail 'const isShellCompletion =' 'const nixCommand = builtinArguments.splitIncurBuiltinArguments(builtinArguments.normalizeCliArguments(args)).command;
-      // Match Incur builtinIdx: MCP registration also accepts one leading CLI name.
-      const nixRegistrationCommand = nixCommand[0] === "rea" ? nixCommand.slice(1) : nixCommand;
-      if (["setup", "update", "uninstall"].includes(nixCommand[0]) || args.includes("--incur-update-check") || (nixRegistrationCommand[0] === "mcp" && ["add", "remove"].includes(nixRegistrationCommand[1]))) {
+        --replace-fail 'const entry = builtinArguments?.classifyCliEntrypoint(args, process.env);' 'const command = builtinArguments?.parseCliGlobalArguments(args).command ?? [];
+      // Match the builtins with or without the optional leading CLI name.
+      const nixCommand = command[0] === "rea" ? command.slice(1) : command;
+      if (["setup", "update", "uninstall"].includes(nixCommand[0]) || args.includes("--incur-update-check") || (nixCommand[0] === "mcp" && ["add", "remove"].includes(nixCommand[1]))) {
         process.stderr.write("REA installation and agent configuration are managed by Nix; use the owning flake/policy instead.\\n");
         process.exit(1);
       }
-      const isShellCompletion ='
+      const entry = builtinArguments?.classifyCliEntrypoint(args, process.env);'
       runHook postInstall
     '';
     doInstallCheck = true;
@@ -102,7 +102,7 @@ in {
     '';
     passthru = {
       inherit nodejs;
-      runtimeBackends = [ghidra prev.openjdk21 prev.rizin prev.binutils prev.procps prev.util-linux];
+      runtimeBackends = [ghidra prev.openjdk25 prev.rizin prev.binutils prev.procps prev.util-linux];
       skillRelativePath = "share/rea/skills/reverse-engineer-anything";
       mcpArgs = ["mcp"];
     };

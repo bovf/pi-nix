@@ -52,7 +52,7 @@ packages.x86_64-linux.rea
 ```
 
 `pi-coding-agent` uses the official `earendil-works/pi` flake's Nix recipe,
-locked to Pi **1.5.2** (`b4afdddf44e059c67ccf5097e5317d913521b470`). The
+locked to Pi **1.6.1** (`ef4a1cfcca62b77ad3558337ff3e1c7f6beeadfe`). The
 `pi-upstream` input selects stable release tags and follows this flake's nixpkgs.
 The operator approved leaving the lagging `stable` branch. The updater now resolves
 Pi/Hunk stable tags before locking, rather than selecting Hunk's beta main.
@@ -67,9 +67,16 @@ to that compilation, without a second core recipe or registry substitute.
 Pi 1.2 removed experimental server/client/protocol workspaces. With approval,
 their packing and Unix-handshake contract are retired; supported native SDK,
 child/preload/host-peer controls and actual bundled CLI RPC remain required.
-Subagents 0.89.0 uses native SDK sessions, not the retired Unix transport.
+Subagents 0.90.0 uses native SDK sessions, not the retired Unix transport.
 Pi1.3 fixed the stale install probe upstream, so its local substitution stays retired.
-Native install, SDK and actual footer gates remain mandatory. [Current update and limits](docs/update-2026-11-05.md).
+Native install, SDK and actual footer gates remain mandatory.
+
+The 2026-11-25 private candidate refreshes Pi and nixpkgs, Archimedes 2.15.0,
+subagents 0.90.0, Plannotator 0.29.4, Chrome DevTools 0.54.2, BTW 0.63.9 and
+Goal 0.55.5. Hunk remains on stable 0.25.0 with refreshed `treefmt-nix`.
+[REA 6.10.1](docs/rea.md) uses Ghidra 12.2/JDK25 privately scoped to that package.
+The existing UX/UI kit remains at 3.1.1. Test all changes on
+`chore/update-ai-craft-2026-11-25` before promoting to main or mirrors.
 
 The coding-agent root is `lib/pi/node_modules/@earendil-works/pi-coding-agent`;
 its shared peers are hoisted in `lib/pi/node_modules`. Native `remote-pi` links
@@ -84,7 +91,7 @@ The core package exports reviewed `openaiCodexContextWindows` metadata for
 patch the core/provider or change default limits for other consumers.
 [Audited models, retirement caveats and native regression](docs/openai-context.md).
 The 2026-11-19 review adds GPT6.2 Astra/Sol at1,050,000 with150k compaction reserve;
-the release catalog stays pinned and cached discovery is tested separately. No
+Pi 1.6.1 now bundles both IDs, and newer cache overlays are tested separately. No
 provider/model choice, authentication or live account entitlement is changed.
 Run `nix build .#checks.x86_64-linux.openai-context --no-link`; this is offline
 metadata/SDK/native-child acceptance, not authenticated 1M backend acceptance.

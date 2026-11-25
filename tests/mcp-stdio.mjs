@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 
-export async function withStdioMcp(command, args, check) {
+export async function withStdioMcp(command, args, check, checkDiagnostics = stderr => assert.equal(stderr, "", "unexpected MCP diagnostics")) {
   const child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
   const exited = once(child, "exit");
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
@@ -45,7 +45,7 @@ export async function withStdioMcp(command, args, check) {
     await check(request, initialized);
     child.stdin.end();
     assert.deepEqual(await exited, [0, null], stderr);
-    assert.equal(stderr, "", "unexpected MCP diagnostics");
+    checkDiagnostics(stderr);
     assert.ifError(writeError);
     assert.equal(timedOut, false, "MCP deadline exceeded");
     return transcript;

@@ -32,15 +32,12 @@ newly verified active-model entitlement. GPT-5.5 is announced to retire from
 Codex ChatGPT sign-in October 14, 2026. See [current Codex models](https://developers.openai.com/codex/models).
 No override adds missing models or revives retired ones.
 
-Pi 1.5.2's official release-pinned typed model catalog has SHA256
-`4cbd75daee429216860f6e5b7e13b4ddb12b495f6947061e5777edd27ce0b4f1`
-([immutable catalog](https://pi.dev/api/models/revisions/sha256-4cbd75daee429216860f6e5b7e13b4ddb12b495f6947061e5777edd27ce0b4f1?types=chat,image,classifier)).
-Its `openai-codex` route now lists exactly eight chat IDs: the three GPT5.6
-variants, GPT6 Astra/Luna/Sol and GPT6.1 Sol/Terra. Spark and GPT5.5 are absent on
-that subscription route; both remain in the packaged `openai` API catalog.
-The metadata keeps the previously reviewed entries, but overrides cannot add the
-two absent subscription models or invent the new GPT6.2 IDs in this old snapshot. The selected GPT6.1 Sol remains present on both
-routes. This is catalog presence, not an active-account entitlement claim.
+Pi 1.6.1's official release-pinned typed model catalog is
+[sha256-57ce6dc1e9af675259fcdf681bc08deedb0a5f8daf9b16d2eaf596849b864b65](https://pi.dev/api/models/revisions/sha256-57ce6dc1e9af675259fcdf681bc08deedb0a5f8daf9b16d2eaf596849b864b65?types=chat,image,classifier).
+It has ten Codex chat IDs: the three GPT5.6 variants, GPT6 Astra/Luna/Sol,
+GPT6.1 Sol/Terra and GPT6.2 Astra/Sol. Spark is absent on both routes; GPT5.5 is
+API-only. Overrides cannot revive either absence. The configured GPT6.1 Sol
+remains on both routes. Catalog presence is not active-account entitlement.
 
 GPT6.1 Terra is now in the stable release. Its packaged API route declares
 272,000 context tokens and Codex declares 500,000. Both retain those release-owned
@@ -51,10 +48,9 @@ or inflate an unreviewed model merely to make a test pass.
 
 ## GPT6.2 live-catalog opt-in
 
-The pinned release predates `gpt-6.2-astra` and `gpt-6.2-sol`. Pi's public newer
-catalog/cached overlay makes them discoverable. At review time it declares 272k
-for both API routes and Codex Astra, and 500k for Codex Sol. Neither ID was in
-our previous map, explaining why switching selected those smaller defaults.
+The Pi 1.5.2 release predates these IDs; Pi 1.6.1 now bundles both. The new
+pinned catalog declares 272k for both API models and Codex Astra, and 500k for
+Codex Sol. Keep the source-reviewed opt-in, not the smaller defaults.
 
 Both API model cards specify 1,050,000 total context, 922,000 maximum input and
 128,000 maximum output. The [official Codex model guide](https://developers.openai.com/codex/models)
@@ -86,14 +82,12 @@ nix build .#checks.x86_64-linux.openai-context --no-link
 ```
 
 The Nix sandbox uses private HOME/cwd, `PI_OFFLINE=1`, the actual packaged Pi
-runtime, and native subagent preload/factory. Phase one retains the exact eight-ID
-release subscription inventory, nine present reviewed API IDs, two absent/retired
-subscription IDs and all original 18 child lifecycles. Unknown GPT6.2 overrides
-must not invent models in that pinned baseline. Phase two writes only the public
-four-record fixture into the actual private FileModelsStore cache: cached refresh
-must discover both real IDs, apply 1.05M/150k settings, preserve every other model
-field and retain those limits across repeated refresh. Four additional native
-children inherit the same result, for 22 total. Terra, retired IDs, default model,
+runtime, and native subagent preload/factory. Phase one checks the exact ten-ID
+release subscription inventory, ten reviewed API IDs, retired absences and 21
+pinned-catalog children. Phase two replays four reviewed records in a marked
+synthetic newer FileModelsStore cache. Repeated refresh must retain 1.05M/150k
+and preserve every other field; the marker proves it read the cache. Four more
+native children inherit the result, for 25 total. Terra, retired IDs, default model,
 classifiers, prices, APIs, output limits and other metadata remain unchanged.
 All fetch/provider calls are forbidden; no live account/entitlement test occurs. Review/update the map and its
 sources whenever the packaged subscription catalog changes; unknown future IDs

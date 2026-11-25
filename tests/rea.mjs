@@ -73,20 +73,52 @@ const transcript = await withStdioMcp(`${pkg}/bin/rea`, ["mcp"], async (request,
   assert.equal(initialized.serverInfo.version, manifest.version);
   const listed = await request("tools/list", {});
   assert.deepEqual(listed.tools.map(t => t.name).sort(), catalog.tools.map(t => t.name).sort());
-  assert.equal(listed.tools.length, 255);
+  assert.equal(listed.tools.length, 263);
   const actual = new Map(listed.tools.map(t => [t.name, t]));
-  for (const tool of catalog.tools) {
+  // REA 6.10 defaults to the off presentation profile. It intentionally
+  // omits outputSchema on the wire but retains exact inputs and metadata.
+  for (const { outputSchema, ...tool } of catalog.tools) {
     assert.deepEqual(actual.get(tool.name), tool, tool.name);
+    assert(outputSchema && typeof outputSchema === "object" && !Array.isArray(outputSchema), tool.name);
   }
   // Read-only runtime settings, not a provider/session/process/network operation.
   assert.deepEqual((await request("prompts/list", {})).prompts, catalog.prompts.map(({ parameters, ...prompt }) => prompt));
   const settings = await request("tools/call", { name: "inspect_analysis_settings", arguments: {} });
   assert.notEqual(settings.isError, true);
+}, stderr => {
+  const { time, durationMs, ...receipt } = JSON.parse(stderr);
+  assert(Number.isSafeInteger(time) && Number.isFinite(durationMs) && durationMs >= 0);
+  assert.deepEqual(receipt, { level: 30, application: "rea", mode: "mcp", layer: "server", tool: "inspect_analysis_settings", status: "ok", msg: "MCP tool execution completed" });
 });
+// Source-supported compact profile must still advertise real output schemas.
+// No extra tool is executed to retrieve them.
+process.env.REA_MCP_OUTPUT_SCHEMA_PROFILE = "compact";
+await withStdioMcp(`${pkg}/bin/rea`, ["mcp"], async (request) => {
+  const { tools } = await request("tools/list", {});
+  const source = new Map(catalog.tools.map(tool => [tool.name, tool]));
+  assert.equal(tools.length, source.size);
+  assert.equal(new Set(tools.map(t => t.name)).size, source.size);
+  let schemas = 0;
+  for (const { outputSchema, ...tool } of tools) {
+    const { outputSchema: canonical, ...expected } = source.get(tool.name);
+    assert.deepEqual(tool, expected, tool.name);
+    if (outputSchema === undefined) {
+      if (canonical !== undefined) assert(Buffer.byteLength(JSON.stringify(canonical)) > 4096, tool.name);
+    } else {
+      assert(canonical, tool.name);
+      assert(outputSchema && typeof outputSchema === "object" && !Array.isArray(outputSchema), tool.name);
+      assert(Buffer.byteLength(JSON.stringify(outputSchema)) <= 4096, tool.name);
+      assert.equal(outputSchema.$id, undefined, `compact projection must not advertise the canonical identity: ${tool.name}`);
+      schemas++;
+    }
+  }
+  assert.equal(schemas, source.size, "compact profile must serve every output schema");
+});
+delete process.env.REA_MCP_OUTPUT_SCHEMA_PROFILE;
 mkdirSync("synthetic-app", { recursive: true });
 writeFileSync("synthetic-app/package.json", JSON.stringify({ name: "synthetic-rea-fixture", version: "1.0.0", main: "index.js" }));
 writeFileSync("synthetic-app/index.js", 'export function fixtureAdd(a, b) { return a + b; }\n');
 const inspection = run("analyze-javascript-application", `${process.cwd()}/synthetic-app`, "--json");
 assert.match(inspection, /fixtureAdd|index.js/);
 writeFileSync("rea-mcp-transcript.json", JSON.stringify(transcript, null, 2));
-console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 255-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);
+console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 263-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);

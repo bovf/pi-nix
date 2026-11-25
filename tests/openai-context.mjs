@@ -13,23 +13,22 @@ const pi = await import(pathToFileURL(`${root}/dist/index.js`));
 const { AuthStorage } = await import(pathToFileURL(`${root}/dist/core/auth-storage.js`));
 const limits = JSON.parse(await readFile(limitsPath, "utf8"));
 const providers = ["openai", "openai-codex"];
-// Pi1.4's pinned catalog removed these retired IDs only from the subscription route.
-// Keep their reviewed limits for the API route; overrides must not resurrect them.
-const retiredSubscriptionIds = ["gpt-5.3-codex-spark", "gpt-5.5"];
+// Pi 1.6.1 drops Spark from both routes; GPT-5.5 remains API-only.
+const absent = {openai: ["gpt-5.3-codex-spark"], "openai-codex": ["gpt-5.3-codex-spark", "gpt-5.5"]};
+const newReviewedIds = ["gpt-6.2-astra", "gpt-6.2-sol"];
 const reviewedSubscriptionIds = [
   "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
-  "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol",
+  "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", ...newReviewedIds,
 ];
 // Pi1.5 adds Terra; retain its release-owned limits, not the opt-in 1M policy.
 const catalogOnlyLimits = {openai: {"gpt-6.1-terra": 272000}, "openai-codex": {"gpt-6.1-terra": 500000}};
 const activeSubscriptionIds = [...reviewedSubscriptionIds, ...Object.keys(catalogOnlyLimits["openai-codex"])].sort();
 const expectedReviewedModels = {
-  openai: [...retiredSubscriptionIds, ...reviewedSubscriptionIds],
+  openai: ["gpt-5.5", ...reviewedSubscriptionIds],
   "openai-codex": reviewedSubscriptionIds,
 };
-// The release-pinned catalog predates GPT6.2. A separate public cache fixture
-// tests its later discovery; do not hydrate a different catalog into the core.
-const newReviewedIds = ["gpt-6.2-astra", "gpt-6.2-sol"];
+// GPT6.2 is in this pinned release. Still exercise a later cache overlay
+// independently, without hydrating a different catalog into the core.
 const fixture = JSON.parse(await readFile(fixturePath, "utf8"));
 assert.equal(fixture.source, "https://pi.dev/api/models?types=chat,image,classifier");
 for (const provider of providers) {
@@ -37,9 +36,9 @@ for (const provider of providers) {
   assert(fixture.models[provider].every(m => m.provider === provider && m.type === "chat"));
 }
 const childModels = Object.fromEntries(providers.map(provider => [provider, child === "gpt62" ? newReviewedIds : [...expectedReviewedModels[provider], ...Object.keys(catalogOnlyLimits[provider])]]));
-const expectedCounts = { openai: 9, "openai-codex": 7 };
-const expectedChildren = child === "gpt62" ? 4 : 18;
-assert.deepEqual(Object.keys(limits).sort(), [...retiredSubscriptionIds, ...reviewedSubscriptionIds, ...newReviewedIds].sort());
+const expectedCounts = { openai: 10, "openai-codex": 9 };
+const expectedChildren = child === "gpt62" ? 4 : 21;
+assert.deepEqual(Object.keys(limits).sort(), [...absent["openai-codex"], ...reviewedSubscriptionIds].sort());
 const agentDir = join(process.env.HOME, ".pi/agent");
 let networkCalls = 0;
 globalThis.fetch = () => { networkCalls++; throw new Error("provider/network calls forbidden"); };
@@ -95,7 +94,10 @@ if (child) {
     assert(baseline.getModel(provider, "gpt-6.1-sol"), `${provider}: selected default must remain available`);
     for (const [id, contextWindow] of Object.entries(catalogOnlyLimits[provider])) assert.equal(baseline.getModel(provider, id).contextWindow, contextWindow, `${provider}/${id}: pinned catalog limit`);
   }
-  for (const id of retiredSubscriptionIds) assert.equal(baseline.getModel("openai-codex", id), undefined);
+  for (const provider of providers) for (const id of absent[provider]) assert.equal(baseline.getModel(provider, id), undefined);
+  for (const provider of providers) for (const {id, contextWindow} of fixture.models[provider]) {
+    assert.equal(baseline.getModel(provider, id).contextWindow, contextWindow, `${provider}/${id}: pinned default`);
+  }
   assert.equal(limits["gpt-5.3-codex-spark"], 128000, "retired Spark must not be inflated");
   for (const [id, limit] of Object.entries(limits)) {
     assert(Number.isSafeInteger(limit) && limit > 0, id);
@@ -109,7 +111,7 @@ if (child) {
   const runtime = await pi.ModelRuntime.create({ modelsPath, credentials: AuthStorage.inMemory() });
   const identities = models => models.map(m => `${m.type ?? "chat"}/${m.provider}/${m.id}`).sort();
   assert.deepEqual(identities(runtime.getAllModels()), identities(baseline.getAllModels()), "overrides must not add or remove models");
-  for (const id of retiredSubscriptionIds) assert.equal(runtime.getModel("openai-codex", id), undefined, "overrides must not revive retired subscription models");
+  for (const provider of providers) for (const id of absent[provider]) assert.equal(runtime.getModel(provider, id), undefined, "overrides must not invent or revive absent models");
   for (const old of baseline.getAllModels()) {
     const current = runtime.getModelOfType(old.type ?? "chat", old.provider, old.id);
     const expected = (old.type ?? "chat") === "chat" && providers.includes(old.provider) && old.id in limits ? { ...old, contextWindow: limits[old.id] } : old;
@@ -154,10 +156,6 @@ if (child) {
     assert.equal(result.stderr, "");
     process.stdout.write(result.stdout);
   };
-  for (const provider of providers) for (const id of newReviewedIds) {
-    assert.equal(baseline.getModel(provider, id), undefined);
-    assert.equal(runtime.getModel(provider, id), undefined, 'unknown override must not invent a model');
-  }
   runChildren("pinned");
 
   // Simulate the real public-catalog cache path entirely offline, in this
@@ -165,10 +163,14 @@ if (child) {
   // or a replacement release-owned catalog/provider list.
   const { FileModelsStore } = await import(pathToFileURL(`${root}/dist/core/models-store.js`));
   const store = new FileModelsStore(join(agentDir, "models-store.json"));
-  const lastModified = Date.parse(fixture.lastModified);
+  assert(Number.isFinite(Date.parse(fixture.lastModified)));
+  const { getBuiltinModelDataGeneratedAt } = await import(pathToFileURL(`${root}/../pi-ai/dist/providers/all.js`));
+  const lastModified = getBuiltinModelDataGeneratedAt() + 1000;
   assert(Number.isFinite(lastModified));
+  // Mark the synthetic newer cache so this cannot pass by reading only the baseline.
+  const cacheModels = Object.fromEntries(providers.map(provider => [provider, fixture.models[provider].map(model => ({...model, name: `${model.name} (cache fixture)`}))]));
   for (const provider of providers) {
-    await store.write(provider, { models: fixture.models[provider], lastModified, checkedAt: Date.now() });
+    await store.write(provider, { models: cacheModels[provider], lastModified, checkedAt: Date.now() });
   }
   const cachedBaseline = await pi.ModelRuntime.create({ modelsPath: null, modelsStore: store, credentials: AuthStorage.inMemory() });
   await runtime.refresh({ allowNetwork: false });
@@ -179,7 +181,7 @@ if (child) {
     assert.deepEqual(JSON.parse(JSON.stringify(current)), JSON.parse(JSON.stringify(expected)), `only reviewed context may change after cache refresh: ${old.provider}/${old.id}`);
   }
   for (const provider of providers) for (const id of newReviewedIds) {
-    const source = fixture.models[provider].find(m => m.id === id);
+    const source = cacheModels[provider].find(m => m.id === id);
     assert.equal(cachedBaseline.getModel(provider, id).contextWindow, source.contextWindow);
     const current = runtime.getModel(provider, id);
     assert(current, `${provider}/${id}: cache must make the real model discoverable`);
@@ -195,5 +197,5 @@ if (child) {
   for (const provider of providers) for (const id of newReviewedIds) checkModel(runtime.getModel(provider, id));
   runChildren("gpt62");
   assert.equal(networkCalls, 0);
-  console.log(`PASS unchanged ${catalogIds.length}-ID release subscription catalog and 18 original children; four public-cache GPT6.2 pairs and four more native children at 1.05M/150k reserve; refresh cannot revert defaults; other metadata/Terra/retired IDs held; zero provider calls, no live entitlement claim`);
+  console.log(`PASS exact ${catalogIds.length}-ID release subscription catalog and 21 pinned-model children; four refreshed GPT6.2 pairs and four more native children at 1.05M/150k reserve; metadata/Terra/retired IDs held; zero provider calls, no live entitlement claim`);
 }

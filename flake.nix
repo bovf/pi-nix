@@ -5,7 +5,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     pi-upstream = {
-      url = "github:earendil-works/pi/v1.5.2";
+      url = "github:earendil-works/pi/v1.6.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
