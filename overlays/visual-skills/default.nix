@@ -1,6 +1,7 @@
 {
   taste-skill,
   cook,
+  emilkowalski-skills,
 }: final: prev: let
   lib = prev.lib;
   node = final.pi-coding-agent.nodejs;
@@ -15,32 +16,34 @@
     withWebkit = false;
     withFfmpeg = false;
   };
+  snapshotVersion = src: "0.0.0-${lib.substring 0 8 src.lastModifiedDate}.g${lib.substring 0 12 src.rev}";
   mkSkill = {
     pname,
     version,
     skill,
     src,
     repo,
-    mainProgram,
+    mainProgram ? null,
     install,
   }:
     prev.runCommand "${pname}-${version}" {
       inherit pname version;
-      nativeBuildInputs = [python prev.makeWrapper];
+      nativeBuildInputs = [python] ++ lib.optional (mainProgram != null) prev.makeWrapper;
       passthru = {
         sourceRev = src.rev;
         skillNames = [skill];
       };
-      meta = {
-        description = "Explicit-only ${skill} skill and helpers for Pi";
-        homepage = "https://github.com/Leonxlnx/${repo}";
-        inherit mainProgram;
-        license = lib.licenses.mit;
-        platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
-      };
+      meta =
+        {
+          description = "Explicit-only ${skill} skill${lib.optionalString (mainProgram != null) " and helpers"} for Pi";
+          homepage = "https://github.com/${repo}";
+          license = lib.licenses.mit;
+          platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
+        }
+        // lib.optionalAttrs (mainProgram != null) {inherit mainProgram;};
     } ''
       kit="$out/skills/${skill}"
-      mkdir -p "$kit" "$out/bin"
+      mkdir -p "$kit" ${lib.optionalString (mainProgram != null) ''"$out/bin"''}
       ${install}
       python ${../../pkgs/visual-skills/port.py} "$kit/SKILL.md" ${lib.escapeShellArg skill}
       cp ${src}/LICENSE "$out/LICENSE"
@@ -60,7 +63,7 @@ in {
     version = assert tasteVersion != null; builtins.head tasteVersion;
     skill = "design-taste-frontend";
     src = taste-skill;
-    repo = "taste-skill";
+    repo = "Leonxlnx/taste-skill";
     mainProgram = "taste-skill-run";
     install = ''
       cp -r ${tasteSource}/{SKILL.md,assets,library,references,scripts} "$kit/"
@@ -85,10 +88,10 @@ in {
   };
   pi-cook = mkSkill {
     pname = "pi-cook";
-    version = "0.0.0-${lib.substring 0 8 cook.lastModifiedDate}.g${lib.substring 0 12 cook.rev}";
+    version = snapshotVersion cook;
     skill = "cook";
     src = cook;
-    repo = "cook";
+    repo = "Leonxlnx/cook";
     mainProgram = "cook-side-by-side";
     install = ''
       cp -r ${cook}/{SKILL.md,references,scripts,templates} "$kit/"
@@ -98,6 +101,28 @@ in {
         --add-flags "$kit/scripts/side-by-side.mjs" \
         --prefix PATH : ${lib.makeBinPath [prev.ffmpeg]} \
         --unset NODE_PATH --unset NODE_OPTIONS
+    '';
+  };
+  pi-apple-design = mkSkill {
+    pname = "pi-apple-design";
+    version = snapshotVersion emilkowalski-skills;
+    skill = "apple-design";
+    src = emilkowalski-skills;
+    repo = "emilkowalski/skills";
+    install = ''
+      upstream=${emilkowalski-skills}/skills
+      for name in apple-design animation-performance; do
+        source="$upstream/$name"
+        if [ "$(find "$source" -mindepth 1 -maxdepth 1 | wc -l)" -ne 1 ] || [ ! -f "$source/SKILL.md" ] || [ -L "$source/SKILL.md" ]; then
+          echo "Review upstream file changes in $name before packaging" >&2
+          exit 1
+        fi
+      done
+      mkdir -p "$kit/references"
+      install -m644 "$upstream/apple-design/SKILL.md" "$kit/SKILL.md"
+      install -m644 "$upstream/animation-performance/SKILL.md" "$kit/references/animation-performance.md"
+      substituteInPlace "$kit/SKILL.md" \
+        --replace-fail '../animation-performance/SKILL.md' 'references/animation-performance.md'
     '';
   };
 }

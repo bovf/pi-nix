@@ -43,6 +43,7 @@ packages.${system}.pi-btw
 packages.${system}.pi-goal
 packages.${system}.pi-taste-skill
 packages.${system}.pi-cook
+packages.${system}.pi-apple-design
 packages.${system}.badwater-senior-swarm
 packages.${system}.badwater-gitlab
 # Linux-only local runtimes:
@@ -78,8 +79,9 @@ The 2026-11-29 private candidate refreshes the owner inputs and dependency locks
 Archimedes 2.16.0, rpiv-todo 2.16.0, Plannotator 0.29.8, Chrome DevTools 0.54.6,
 BTW 0.65.0 and Goal 0.55.11 advance. Hunk stays on stable 0.25.0 and the existing
 UX/UI kit stays at 3.1.1. [REA 6.10.1](docs/rea.md) retains Ghidra 12.2/JDK25.
-[Taste and Cook](docs/visual-skills.md) add explicit-only resources and managed
-helpers, not additional extensions. Publish only
+[Taste, Cook, and Apple Design](docs/visual-skills.md) add explicit-only
+resources, not additional extensions. Apple Design and its companion reference
+use one independently refreshable upstream source lock. Publish only
 `chore/update-pi-tooling-2026-11-29` until operator acceptance.
 
 The coding-agent root is `lib/pi/node_modules/@earendil-works/pi-coding-agent`;
@@ -119,6 +121,7 @@ pkgs.piPackages.pi-btw
 pkgs.piPackages.pi-goal
 pkgs.piPackages.taste-skill
 pkgs.piPackages.cook
+pkgs.piPackages.apple-design
 pkgs.piPackages.badwater-senior-swarm
 pkgs.piPackages.badwater-gitlab
 # Linux only:

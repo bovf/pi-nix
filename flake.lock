@@ -43,6 +43,23 @@
         "type": "github"
       }
     },
+    "emilkowalski-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794746570,
+        "narHash": "sha256-zZnblPcn3vvekGH4YIHMOZ2XMA3sBngwhwLBnNFpD/E=",
+        "owner": "emilkowalski",
+        "repo": "skills",
+        "rev": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "emilkowalski",
+        "ref": "main",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -145,6 +162,7 @@
     "root": {
       "inputs": {
         "cook": "cook",
+        "emilkowalski-skills": "emilkowalski-skills",
         "hunk": "hunk",
         "nixpkgs": "nixpkgs",
         "pi-upstream": "pi-upstream",

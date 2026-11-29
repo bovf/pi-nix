@@ -1,4 +1,4 @@
-"""Port two reviewed upstream skill manifests, not the agents' hooks/installers."""
+"""Port reviewed visual skill manifests, not the agents' hooks/installers."""
 
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 path, name = Path(sys.argv[1]), sys.argv[2]
-assert name in {"design-taste-frontend", "cook"}
+assert name in {"design-taste-frontend", "cook", "apple-design"}
 opening, header, body = path.read_text().split("---\n", 2)
 assert not opening and body.lstrip().startswith("# "), path
 metadata = yaml.safe_load(header)
@@ -15,6 +15,7 @@ assert set(metadata) == expected and metadata["name"] == name, f"review changed 
 descriptions = {
     "design-taste-frontend": "Explicit visual design workflow for company websites: palettes, layouts, assets, browser checks and finish gate.",
     "cook": "Explicit reference-driven visual workflow: agree on scope and budget, render, compare, critique and refine.",
+    "apple-design": "Apple-style web interface guidance from Emil Kowalski: physical motion, gestures, typography, materials, and accessible motion alternatives.",
 }
 assert not list(path.parent.rglob("*.sh")) and not any(p.is_symlink() for p in path.parent.rglob("*"))
 notes = {
@@ -32,6 +33,11 @@ notes = {
         "and does not overwrite a comparison. Agree on the target, time/resource cap and "
         "allowed operations before iteration. A saved brief does not grant authority to resume "
         "or publish. Use a self-review when independent critics have not been authorized."
+    ),
+    "apple-design": (
+        "This is Emil Kowalski's interpretation of Apple's design guidance, not an official Apple skill. "
+        "Its Animation Performance companion is a local reference, not an installed command. "
+        "Code examples are documentation; no font or animation runtime is installed."
     ),
 }
 path.write_text(

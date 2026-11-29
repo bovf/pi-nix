@@ -286,7 +286,7 @@
         update_pi_package "rea" "rea-agents" "pkgs/rea" "$(cat pkgs/rea/package-filter.jq)" "overlays/rea/default.nix"
         update_ux_ui_skills
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#checks.${system}.visual-skills --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

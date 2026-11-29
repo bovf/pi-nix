@@ -3,6 +3,7 @@
   core,
   pi-taste-skill,
   pi-cook,
+  pi-apple-design,
 }: let
   taste = pkgs.lib.getExe pi-taste-skill;
   cook = pkgs.lib.getExe pi-cook;
@@ -11,7 +12,7 @@ in
     export HOME="$TMPDIR/home" PI_OFFLINE=1
     mkdir -p "$HOME" "$TMPDIR/work"
     cd "$TMPDIR/work"
-    timeout --kill-after=5s 60s node ${./visual-skills.mjs} ${core} ${pi-taste-skill} ${pi-cook}
+    timeout --kill-after=5s 60s node ${./visual-skills.mjs} ${core} ${pi-taste-skill} ${pi-cook} ${pi-apple-design}
 
     ${taste} --help | grep -F layout-check
     ${taste} start types --page software > type-pairings.txt

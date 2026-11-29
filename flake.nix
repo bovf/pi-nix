@@ -23,6 +23,10 @@
       url = "github:Leonxlnx/cook";
       flake = false;
     };
+    emilkowalski-skills = {
+      url = "github:emilkowalski/skills/main";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -32,6 +36,7 @@
     pi-upstream,
     taste-skill,
     cook,
+    emilkowalski-skills,
     ...
   }: let
     systems = [
@@ -55,7 +60,7 @@
     gitlabOverlay = import ./overlays/badwater-gitlab {};
     screenshotOverlay = import ./overlays/badwater-screenshot {};
     uxUiSkillsOverlay = import ./overlays/ux-ui-agent-skills {};
-    visualSkillsOverlay = import ./overlays/visual-skills {inherit taste-skill cook;};
+    visualSkillsOverlay = import ./overlays/visual-skills {inherit taste-skill cook emilkowalski-skills;};
 
     defaultOverlay = final: prev:
       (piVimOverlay final prev)
@@ -94,7 +99,7 @@
     in
       {
         inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi plannotator-pi-extension ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
-        inherit (pkgs) pi-taste-skill pi-cook;
+        inherit (pkgs) pi-taste-skill pi-cook pi-apple-design;
         badwater-senior-swarm = pkgs.badwater-senior-swarm;
         badwater-gitlab = pkgs.badwater-gitlab;
         hunk-review = pkgs.piPackages.hunk-review.package;
@@ -115,7 +120,7 @@
       {
         visual-skills = import ./tests/visual-skills.nix {
           inherit pkgs core;
-          inherit (self.packages.${system}) pi-taste-skill pi-cook;
+          inherit (self.packages.${system}) pi-taste-skill pi-cook pi-apple-design;
         };
         openai-context =
           pkgs.runCommand "pi-openai-context-tests" {

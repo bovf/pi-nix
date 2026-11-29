@@ -58,6 +58,11 @@ in {
         package = final.pi-cook;
       };
 
+      apple-design = {
+        name = "apple-design";
+        package = final.pi-apple-design;
+      };
+
       hunk-review = {
         name = "hunk-review";
         package = hunk.packages.${final.stdenv.hostPlatform.system}.hunk;
