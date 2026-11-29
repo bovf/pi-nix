@@ -35,7 +35,7 @@ in {
     };
     nodejs = prev.nodejs_22;
     sourceRoot = "package";
-    npmDepsHash = "sha256-pJeRjjoCqQPLdDrEM3MDz6uInluFG7Hv4YQLF0p+9fI=";
+    npmDepsHash = "sha256-8Cyioot1M7hTYkRwubuU3kLke0e6/RZrcF8c0xgAouM=";
     dontNpmBuild = true;
     npmFlags = ["--ignore-scripts" "--omit=dev" "--legacy-peer-deps"];
     nativeBuildInputs = [prev.makeWrapper prev.jq prev.autoPatchelfHook];

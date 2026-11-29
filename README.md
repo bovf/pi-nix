@@ -23,6 +23,7 @@ overlays.pi-packages
 overlays.badwater-senior-swarm
 overlays.badwater-gitlab
 overlays.badwater-screenshot
+overlays.visual-skills
 
 packages.${system}.pi-coding-agent
 packages.${system}.pi-vim
@@ -40,6 +41,8 @@ packages.${system}.pi-lsp
 packages.${system}.pi-chrome-devtools
 packages.${system}.pi-btw
 packages.${system}.pi-goal
+packages.${system}.pi-taste-skill
+packages.${system}.pi-cook
 packages.${system}.badwater-senior-swarm
 packages.${system}.badwater-gitlab
 # Linux-only local runtimes:
@@ -52,7 +55,7 @@ packages.x86_64-linux.rea
 ```
 
 `pi-coding-agent` uses the official `earendil-works/pi` flake's Nix recipe,
-locked to Pi **1.6.1** (`ef4a1cfcca62b77ad3558337ff3e1c7f6beeadfe`). The
+locked to Pi **1.7.0** (`fb0fe823539f6d04850f6e34748c01f01f212e1f`). The
 `pi-upstream` input selects stable release tags and follows this flake's nixpkgs.
 The operator approved leaving the lagging `stable` branch. The updater now resolves
 Pi/Hunk stable tags before locking, rather than selecting Hunk's beta main.
@@ -71,12 +74,13 @@ Subagents 0.90.0 uses native SDK sessions, not the retired Unix transport.
 Pi1.3 fixed the stale install probe upstream, so its local substitution stays retired.
 Native install, SDK and actual footer gates remain mandatory.
 
-The 2026-11-25 private candidate refreshes Pi and nixpkgs, Archimedes 2.15.0,
-subagents 0.90.0, Plannotator 0.29.4, Chrome DevTools 0.54.2, BTW 0.63.9 and
-Goal 0.55.5. Hunk remains on stable 0.25.0 with refreshed `treefmt-nix`.
-[REA 6.10.1](docs/rea.md) uses Ghidra 12.2/JDK25 privately scoped to that package.
-The existing UX/UI kit remains at 3.1.1. Test all changes on
-`chore/update-ai-craft-2026-11-25` before promoting to main or mirrors.
+The 2026-11-29 private candidate refreshes the owner inputs and dependency locks.
+Archimedes 2.16.0, rpiv-todo 2.16.0, Plannotator 0.29.8, Chrome DevTools 0.54.6,
+BTW 0.65.0 and Goal 0.55.11 advance. Hunk stays on stable 0.25.0 and the existing
+UX/UI kit stays at 3.1.1. [REA 6.10.1](docs/rea.md) retains Ghidra 12.2/JDK25.
+[Taste and Cook](docs/visual-skills.md) add explicit-only resources and managed
+helpers, not additional extensions. Publish only
+`chore/update-pi-tooling-2026-11-29` until operator acceptance.
 
 The coding-agent root is `lib/pi/node_modules/@earendil-works/pi-coding-agent`;
 its shared peers are hoisted in `lib/pi/node_modules`. Native `remote-pi` links
@@ -91,7 +95,7 @@ The core package exports reviewed `openaiCodexContextWindows` metadata for
 patch the core/provider or change default limits for other consumers.
 [Audited models, retirement caveats and native regression](docs/openai-context.md).
 The 2026-11-19 review adds GPT6.2 Astra/Sol at1,050,000 with150k compaction reserve;
-Pi 1.6.1 now bundles both IDs, and newer cache overlays are tested separately. No
+Pi 1.7.0 bundles both IDs, and newer cache overlays are tested separately. No
 provider/model choice, authentication or live account entitlement is changed.
 Run `nix build .#checks.x86_64-linux.openai-context --no-link`; this is offline
 metadata/SDK/native-child acceptance, not authenticated 1M backend acceptance.
@@ -113,6 +117,8 @@ pkgs.piPackages.pi-lsp
 pkgs.piPackages.pi-chrome-devtools
 pkgs.piPackages.pi-btw
 pkgs.piPackages.pi-goal
+pkgs.piPackages.taste-skill
+pkgs.piPackages.cook
 pkgs.piPackages.badwater-senior-swarm
 pkgs.piPackages.badwater-gitlab
 # Linux only:

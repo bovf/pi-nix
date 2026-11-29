@@ -32,8 +32,8 @@ newly verified active-model entitlement. GPT-5.5 is announced to retire from
 Codex ChatGPT sign-in October 14, 2026. See [current Codex models](https://developers.openai.com/codex/models).
 No override adds missing models or revives retired ones.
 
-Pi 1.6.1's official release-pinned typed model catalog is
-[sha256-57ce6dc1e9af675259fcdf681bc08deedb0a5f8daf9b16d2eaf596849b864b65](https://pi.dev/api/models/revisions/sha256-57ce6dc1e9af675259fcdf681bc08deedb0a5f8daf9b16d2eaf596849b864b65?types=chat,image,classifier).
+Pi 1.7.0's official release-pinned typed model catalog is
+[sha256-2f6cbe020a6095e2cd6279b360702a5710daccd35a7d105e74f8bedacb503754](https://pi.dev/api/models/revisions/sha256-2f6cbe020a6095e2cd6279b360702a5710daccd35a7d105e74f8bedacb503754?types=chat,image,classifier).
 It has ten Codex chat IDs: the three GPT5.6 variants, GPT6 Astra/Luna/Sol,
 GPT6.1 Sol/Terra and GPT6.2 Astra/Sol. Spark is absent on both routes; GPT5.5 is
 API-only. Overrides cannot revive either absence. The configured GPT6.1 Sol
@@ -48,9 +48,9 @@ or inflate an unreviewed model merely to make a test pass.
 
 ## GPT6.2 live-catalog opt-in
 
-The Pi 1.5.2 release predates these IDs; Pi 1.6.1 now bundles both. The new
-pinned catalog declares 272k for both API models and Codex Astra, and 500k for
-Codex Sol. Keep the source-reviewed opt-in, not the smaller defaults.
+The Pi 1.5.2 release predates these IDs; Pi 1.6.1 and 1.7.0 bundle both. The
+pinned 1.7.0 catalog declares 272k for both API models and Codex Astra, and 500k
+for Codex Sol. Healthcare-suffixed API entries do not inherit these overrides. Keep the source-reviewed opt-in, not the smaller defaults.
 
 Both API model cards specify 1,050,000 total context, 922,000 maximum input and
 128,000 maximum output. The [official Codex model guide](https://developers.openai.com/codex/models)

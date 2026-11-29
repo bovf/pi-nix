@@ -5,13 +5,23 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     pi-upstream = {
-      url = "github:earendil-works/pi/v1.6.1";
+      url = "github:earendil-works/pi/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     hunk = {
       url = "github:modem-dev/hunk/v0.25.0";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    taste-skill = {
+      url = "github:Leonxlnx/taste-skill/v2.5.1";
+      flake = false;
+    };
+    # Cook has no release tags; the lock selects the reviewed commit.
+    cook = {
+      url = "github:Leonxlnx/cook";
+      flake = false;
     };
   };
 
@@ -20,6 +30,8 @@
     nixpkgs,
     hunk,
     pi-upstream,
+    taste-skill,
+    cook,
     ...
   }: let
     systems = [
@@ -43,6 +55,7 @@
     gitlabOverlay = import ./overlays/badwater-gitlab {};
     screenshotOverlay = import ./overlays/badwater-screenshot {};
     uxUiSkillsOverlay = import ./overlays/ux-ui-agent-skills {};
+    visualSkillsOverlay = import ./overlays/visual-skills {inherit taste-skill cook;};
 
     defaultOverlay = final: prev:
       (piVimOverlay final prev)
@@ -54,7 +67,8 @@
       // (seniorSwarmOverlay final prev)
       // (gitlabOverlay final prev)
       // (screenshotOverlay final prev)
-      // (uxUiSkillsOverlay final prev);
+      // (uxUiSkillsOverlay final prev)
+      // (visualSkillsOverlay final prev);
   in {
     overlays = {
       default = defaultOverlay;
@@ -68,6 +82,7 @@
       badwater-gitlab = gitlabOverlay;
       badwater-screenshot = screenshotOverlay;
       ux-ui-agent-skills = uxUiSkillsOverlay;
+      visual-skills = visualSkillsOverlay;
     };
 
     packages = forAllSystems (system: let
@@ -79,6 +94,7 @@
     in
       {
         inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi plannotator-pi-extension ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
+        inherit (pkgs) pi-taste-skill pi-cook;
         badwater-senior-swarm = pkgs.badwater-senior-swarm;
         badwater-gitlab = pkgs.badwater-gitlab;
         hunk-review = pkgs.piPackages.hunk-review.package;
@@ -97,6 +113,10 @@
       core = self.packages.${system}.pi-coding-agent;
     in
       {
+        visual-skills = import ./tests/visual-skills.nix {
+          inherit pkgs core;
+          inherit (self.packages.${system}) pi-taste-skill pi-cook;
+        };
         openai-context =
           pkgs.runCommand "pi-openai-context-tests" {
             nativeBuildInputs = [core.nodejs pkgs.coreutils];

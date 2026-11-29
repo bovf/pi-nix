@@ -1,0 +1,43 @@
+--- a/scripts/side-by-side.mjs
++++ b/scripts/side-by-side.mjs
+@@ -9,7 +9,8 @@
+ // Needs ffmpeg on PATH.
+
+ import { spawnSync } from 'node:child_process';
+-import { existsSync, statSync } from 'node:fs';
++import { existsSync, linkSync, mkdtempSync, rmSync, statSync } from 'node:fs';
++import { basename, dirname, join, resolve } from 'node:path';
+
+ const USAGE = 'usage: node side-by-side.mjs --out compare.jpg ref1.png render1.png [ref2.png render2.png ...] [--height 540] [--aspect 16:9]';
+
+@@ -66,10 +67,24 @@
+   graph.push(`${all}vstack=inputs=${rows}[outv]`);
+ }
+
+-const ffArgs = ['-hide_banner', '-loglevel', 'error', '-y'];
+-for (const f of inputs) ffArgs.push('-i', f);
+-ffArgs.push('-filter_complex', graph.join(';'), '-map', '[outv]', '-frames:v', '1', '-q:v', '2', out);
+-
+-const run = spawnSync('ffmpeg', ffArgs, { encoding: 'utf8' });
+-if (run.status !== 0) fail(`ffmpeg failed:\n${run.stderr}`);
++// Write beside the destination and link it in only if the path is still unused.
++// FFmpeg's image writer can ignore -n for a single-frame output.
++const destination = resolve(out);
++let temporary;
++let failure;
++try {
++  temporary = mkdtempSync(join(dirname(destination), '.cook-comparison-'));
++  const image = join(temporary, basename(destination));
++  const ffArgs = ['-hide_banner', '-loglevel', 'error', '-n'];
++  for (const f of inputs) ffArgs.push('-protocol_whitelist', 'file,pipe', '-i', f);
++  ffArgs.push('-filter_complex', graph.join(';'), '-map', '[outv]', '-frames:v', '1', '-q:v', '2', image);
++  const run = spawnSync('ffmpeg', ffArgs, { encoding: 'utf8' });
++  if (run.status !== 0) throw new Error(`ffmpeg failed:\n${run.stderr}`);
++  linkSync(image, destination);
++} catch (error) {
++  failure = error.code === 'EEXIST' ? `output already exists: ${out}` : error.message;
++} finally {
++  if (temporary) rmSync(temporary, { recursive: true, force: true });
++}
++if (failure) fail(failure);
+ console.log(`wrote ${out}: ${rows} row${rows > 1 ? 's' : ''} of ${w}x${h} cells, reference left, render right`);

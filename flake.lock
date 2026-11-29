@@ -27,6 +27,22 @@
         "type": "github"
       }
     },
+    "cook": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793483306,
+        "narHash": "sha256-rH/8kPsVvDoX6vqQXtpmFgxbIdsUa4dXMKxBJ1tD+9M=",
+        "owner": "Leonxlnx",
+        "repo": "cook",
+        "rev": "b23cac6fd9439dfddcab61b14808e7bf72549b46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Leonxlnx",
+        "repo": "cook",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -74,18 +90,18 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
+        "lastModified": 1795897506,
+        "narHash": "sha256-8omOVUM/+vAkYC4l6/ahB3tEN8S4+nAvGnVrnP8Dw+Q=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
+        "rev": "9de57ddbd4f8f6001f08020a2db0187e2e499888",
         "type": "github"
       },
       "original": {
-        "type": "github",
         "owner": "nixos",
+        "ref": "nixpkgs-unstable",
         "repo": "nixpkgs",
-        "ref": "nixpkgs-unstable"
+        "type": "github"
       }
     },
     "nixpkgs-darwin-x64": {
@@ -112,25 +128,27 @@
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1795612472,
-        "narHash": "sha256-0sJNgCA6p1ZwsxI3tumtPu2LEqECt1Hqv1jQ+ASe2EY=",
+        "lastModified": 1795797299,
+        "narHash": "sha256-EevNAo5UMNFm9PqKnBpShkbzw+qUtSgdmd5K+bY/EGc=",
         "owner": "earendil-works",
         "repo": "pi",
-        "rev": "ef4a1cfcca62b77ad3558337ff3e1c7f6beeadfe",
+        "rev": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
         "type": "github"
       },
       "original": {
-        "type": "github",
         "owner": "earendil-works",
+        "ref": "v1.7.0",
         "repo": "pi",
-        "ref": "v1.6.1"
+        "type": "github"
       }
     },
     "root": {
       "inputs": {
+        "cook": "cook",
         "hunk": "hunk",
         "nixpkgs": "nixpkgs",
-        "pi-upstream": "pi-upstream"
+        "pi-upstream": "pi-upstream",
+        "taste-skill": "taste-skill"
       }
     },
     "systems": {
@@ -148,6 +166,23 @@
         "type": "github"
       }
     },
+    "taste-skill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794054801,
+        "narHash": "sha256-7w2pcrS5g3ACXiAoJL3oe+hiVy+aDmUnx3PxeRZ9rVg=",
+        "owner": "Leonxlnx",
+        "repo": "taste-skill",
+        "rev": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Leonxlnx",
+        "ref": "v2.5.1",
+        "repo": "taste-skill",
+        "type": "github"
+      }
+    },
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
@@ -157,12 +192,12 @@
         ]
       },
       "locked": {
-        "lastModified": 1795615686,
+        "lastModified": 1795894162,
+        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "b7b56d3c8833016c650ca542b1230e6130299741",
-        "type": "github",
-        "narHash": "sha256-/C0FK2Fwq0aWE/GADYyYbAIdQeGfYBbWMin3tfks1NA="
+        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+        "type": "github"
       },
       "original": {
         "owner": "numtide",

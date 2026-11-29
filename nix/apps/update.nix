@@ -264,6 +264,7 @@
 
         update_release_input "pi-upstream" "earendil-works/pi"
         update_release_input "hunk" "modem-dev/hunk"
+        update_release_input "taste-skill" "Leonxlnx/taste-skill"
         nix flake update
         # Reconcile only the existing Hunk dependency paths under the selected stable release.
         nix flake update hunk/bun2nix hunk/systems hunk/bun2nix/flake-parts hunk/bun2nix/treefmt-nix
@@ -285,7 +286,7 @@
         update_pi_package "rea" "rea-agents" "pkgs/rea" "$(cat pkgs/rea/package-filter.jq)" "overlays/rea/default.nix"
         update_ux_ui_skills
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#checks.${system}.visual-skills --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

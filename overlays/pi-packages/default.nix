@@ -48,6 +48,16 @@
 in {
   piPackages =
     {
+      taste-skill = {
+        name = "taste-skill";
+        package = final.pi-taste-skill;
+      };
+
+      cook = {
+        name = "cook";
+        package = final.pi-cook;
+      };
+
       hunk-review = {
         name = "hunk-review";
         package = hunk.packages.${final.stdenv.hostPlatform.system}.hunk;
@@ -147,7 +157,7 @@ in {
     pname = "pi-lsp";
     version = "0.49.12";
     hash = "sha512-odwv3NNK5pyq6gtslDF7FG9sfzQ8OHbu74wkG8F8bv3z4MJ3yx91HBcvMFGxFXYiJeAgF1V+uh/L35lACR/6EA==";
-    npmDepsHash = "sha256-4NwNrcjwOsLJjpimxaFqD7nQxGrb5dmZBEDtXglndgA=";
+    npmDepsHash = "sha256-15T2wdoLLNS2Z+6ZAXgV7VWwD3AElPNrS0vr4xN0fE0=";
     lockFile = ../../pkgs/pi-lsp/package-lock.json;
     description = "Configurable language-server tools for Pi";
     forceEmptyCache = true;
@@ -155,18 +165,18 @@ in {
 
   pi-chrome-devtools = mkNarumirunaExtension {
     pname = "pi-chrome-devtools";
-    version = "0.54.2";
-    hash = "sha512-bzJOsHQCrw+RqePWQfanomWLOjn1BihK6r7ety/nCan7uDb84CgUL2zytTVloGsIlpUcfxGpMwknmpSXoJMJug==";
-    npmDepsHash = "sha256-lR66naO7zmPTdGeERbc+d3UWrkfoVODAhGIiVcX8z5o=";
+    version = "0.54.6";
+    hash = "sha512-JfDQceELxeaLprONVT0gJ5tmli0+2AFnXXirNvjqowSG/3pLVOTOtHiBSNEq9J0b5xa7Fk3OVNkOSy3Ijq6dBg==";
+    npmDepsHash = "sha256-38Z+npfFt0dFLAh+N4P1D4RGWgHJl7PV8kp4mzMz7/0=";
     lockFile = ../../pkgs/pi-chrome-devtools/package-lock.json;
     description = "Chrome DevTools Protocol tools for Pi";
   };
 
   pi-btw = mkNarumirunaExtension {
     pname = "pi-btw";
-    version = "0.63.9";
-    hash = "sha512-FeaoOOm07OQ+LCcIUNKuhsDirV/UirDbgobkdUcqF4To4WtGsSyACQVljGiGKCekM5d7GKkPNuu+mMK5Hb9zfQ==";
-    npmDepsHash = "sha256-qwMMEmAMGiTGR24gIsKlFvGmFAmNSIAdrn9D6ZgXZb8=";
+    version = "0.65.0";
+    hash = "sha512-k4sOTrqqougDl5dDi8E3iJx8IIE3vUaDYfaR8Q8YPR15/v2kNt+3gpIKeBdbtfoc7N7mbJeit993buvje6KdRQ==";
+    npmDepsHash = "sha256-f7O9BrDRs5jYEGFuvL5qWEx26ydNPzit5hrTbhqvyqQ=";
     lockFile = ../../pkgs/pi-btw/package-lock.json;
     description = "Side-question command for Pi";
     forceEmptyCache = true;
@@ -174,9 +184,9 @@ in {
 
   pi-goal = mkNarumirunaExtension {
     pname = "pi-goal";
-    version = "0.55.5";
-    hash = "sha512-rM3PzGFehFAF/6FD/JrN694G254uZqTaZIZwU8gtyPvBzoyTSGHwcBUKXfHbPGnoyBZ7BHdgD4LFlBJmzkd8nA==";
-    npmDepsHash = "sha256-MmVCS352LiKtPyBIi0j7BsGlDRj2HEE3kGBlENjz69k=";
+    version = "0.55.11";
+    hash = "sha512-4AiswhBPxnEvozJypbanFBSlWORmemSXs9LVRiVBsEjZaCeUh/chDIdYbO1C3hmf2fpj00eXxQB7+TGLoxWibA==";
+    npmDepsHash = "sha256-A0fWMiB52faag/Y7Nr3iE5noIYX0atTNxoWOfQqnH70=";
     lockFile = ../../pkgs/pi-goal/package-lock.json;
     description = "Persistent goal mode for Pi";
   };
@@ -238,15 +248,15 @@ in {
   in
     prev.buildNpmPackage rec {
       pname = "pi-archimedes";
-      version = "2.15.0";
+      version = "2.16.0";
 
       src = prev.fetchurl {
         url = "https://registry.npmjs.org/pi-archimedes/-/pi-archimedes-${version}.tgz";
-        hash = "sha512-eMI/y3qXjoCV3o/hCpdFswbskjH90OVsvT0o4PfFBy3TRHxrqNuI5zKQwUffcfRn3xBew5zU+dHD8yAdgd7pdQ==";
+        hash = "sha512-L5J2Hgdx0cwH/xBQ9O2LrrgV0meDRTmeJVscasIa43wg83jGsVSkgqhuKB6fKp2+bTCUxoyeFF7qWNADyLerKw==";
       };
 
       sourceRoot = "package";
-      npmDepsHash = "sha256-oq/pBr7xLMskbl5Mb66iOloYHyIYbY7fL+xRCxCUj6o=";
+      npmDepsHash = "sha256-EILXxrN107bbU1xrwbzvJBnaJqFcAM1LG9zU3ajYIAM=";
       dontNpmBuild = true;
       npmFlags = ["--legacy-peer-deps" "--omit=dev"];
       npmInstallFlags = ["--legacy-peer-deps" "--omit=dev"];
@@ -288,15 +298,15 @@ in {
 
   rpiv-todo = prev.buildNpmPackage rec {
     pname = "rpiv-todo";
-    version = "2.15.0";
+    version = "2.16.0";
 
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/@juicesharp/rpiv-todo/-/rpiv-todo-${version}.tgz";
-      hash = "sha512-8WfYssdgQgSWzFNsRzdw5Z6ZJIjO2ecM/YqEzYpR/ore+Hh5aNmafGVy94uFbIofAv2wGGitx5e3J/ucRrViXQ==";
+      hash = "sha512-grswKNfdkIWOhKTeMen3jW3vzVmgV7bTBjyoi3EhnTXASG40+t04RbPb68ww+oqkqbjiTnxHZGvGwwaCzUZ1Fw==";
     };
 
     sourceRoot = "package";
-    npmDepsHash = "sha256-sjdMY3ckkuP6Ch/LK+6880QslDzFSgrDaeBfANuYj6U=";
+    npmDepsHash = "sha256-OHl8y0FjsXAEfxyOSTML06jBNsXxhYK9pqiEdWh3gxA=";
     dontNpmBuild = true;
     npmFlags = ["--legacy-peer-deps"];
     npmInstallFlags = ["--legacy-peer-deps"];
@@ -323,15 +333,15 @@ in {
 
   plannotator-pi-extension = prev.buildNpmPackage rec {
     pname = "plannotator-pi-extension";
-    version = "0.29.4";
+    version = "0.29.8";
 
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/@plannotator/pi-extension/-/pi-extension-${version}.tgz";
-      hash = "sha512-Z6sROGWSgXvTmpT9FGHf/xwm0+XAxFxxu8JLlI3/7yIxubjVBjjUcUPF+4ruOu+6AO+TotqaUhRATA7xFqHtAg==";
+      hash = "sha512-utFNt8v+iD48pJMh1ioZxJlNARlyQGrughkslNS9sipNjYhi7Fju7ziypJPs13B+VjeEG4ShYtKYBC3Rh8EREw==";
     };
 
     sourceRoot = "package";
-    npmDepsHash = "sha256-qO30m3GGS9uHQNH2ZkLxQ6wuNof5qc1yNLQu/IJu6C4=";
+    npmDepsHash = "sha256-+w5YKzVPukFXYRHKvJTghXgd0jl+Bg+2XfCYS3kQDRw=";
     npmDepsFetcherVersion = 2;
     dontNpmBuild = true;
     npmFlags = ["--legacy-peer-deps" "--omit=dev"];
@@ -403,7 +413,7 @@ in {
     };
 
     sourceRoot = "package";
-    npmDepsHash = "sha256-5+7QF27+7oIO3MW9sHuxM6gCnLaUEZwFXtB7yV4PSAE=";
+    npmDepsHash = "sha256-1oyFhkE69nNv4R0qzDWV94wmvz7Pq0zCNPgYC09NDD4=";
     npmDepsFetcherVersion = 2;
     dontNpmBuild = true;
     npmFlags = ["--legacy-peer-deps" "--omit=dev"];
