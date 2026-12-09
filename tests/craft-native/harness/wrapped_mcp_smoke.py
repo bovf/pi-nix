@@ -1,4 +1,4 @@
-import hashlib,json,subprocess,sys,wave
+import hashlib,json,struct,subprocess,sys,wave
 from pathlib import Path
 from mcp_client import MCP
 P=json.loads(Path('/harness/paths.json').read_text());name=sys.argv[1]
@@ -17,6 +17,27 @@ try:
   m.tool('new_document',{'title':'Badwater native design','pages':2});v=data(m.tool('inspect_document',{}));assert 'Badwater native design' in json.dumps(v)
  elif name=='effectcraft':
   cmds=data(m.tool('command_list',{}));Path('/fixture/commands.json').write_text(json.dumps(cmds,indent=2)+'\n');m.tool('command_run',{'id':'comp.new','params':{'name':'Badwater native effects','width':64,'height':64,'duration':1}});v=data(m.tool('get_project',{}));assert 'Badwater native effects' in json.dumps(v)
+ elif name=='figcraft':
+  root=Path('/fixture/derived/figcraft')
+  original=root/'sample.figcraft'
+  image=root/'sample.png'
+  ident=data(m.tool('create_node',{'type':'rectangle','x':0,'y':0,'width':72,'height':48,'name':'Badwater FigCraft fixture','props':{'fill':'#3970A3'}}))['id']
+  m.tool('set_properties',{'ids':[ident],'props':{'width':80}})
+  assert data(m.tool('get_node',{'id':ident}))['width']==80
+  m.tool('save_file',{'path':str(original)})
+  m.tool('export',{'ids':[ident],'format':'png','scale':1,'path':str(image)})
+  png=image.read_bytes()
+  assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(80,48)
+  raw=Path('/fixture/raw/readable.figcraft');sibling=root.parent/'sibling.figcraft';home=Path('/fixture/home/private.figcraft')
+  source=original.read_bytes()
+  for path in (raw,sibling,home):path.write_bytes(source)
+  escaped=root/'link.figcraft';escaped.symlink_to(sibling)
+  for tool,path in [('open_file',sibling),('open_file',home),('open_file',escaped),('save_file',escaped),('save_file',raw)]:
+   rejected=m.call('tools/call',{'name':tool,'arguments':{'path':str(path)}})
+   assert rejected.get('isError') and 'automation path rejected' in json.dumps(rejected),(tool,path)
+  assert data(m.tool('open_file',{'path':str(raw)})).get('opened')
+  assert all(p.read_bytes()==source for p in (original,raw,sibling,home))
+  v=data(m.tool('inspect_document',{'outline':True}));assert 'Badwater FigCraft fixture' in json.dumps(v)
  elif name=='filmcraft':
   m.tool('command_run',{'id':'file.newProject','params':{'name':'Badwater native film'}});m.tool('command_run',{'id':'file.newSequence','params':{'name':'Badwater MCP sequence','width':64,'height':64,'fps':12}});v=data(m.tool('sequence_inspect',{}));assert 'Badwater MCP sequence' in json.dumps(v)
  elif name=='gridcraft':

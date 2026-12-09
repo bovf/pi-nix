@@ -6,7 +6,7 @@ import argparse,json,os,shutil,subprocess,tempfile,time
 from pathlib import Path
 
 parser=argparse.ArgumentParser();parser.add_argument('--paths',type=Path,required=True);parser.add_argument('--output',type=Path);args=parser.parse_args();paths=json.loads(args.paths.read_text())
-apps=['cadcraft','deckcraft','designcraft','effectcraft','filmcraft','gridcraft','lightcraft','pdfcraft','photocraft','soundcraft','vectorcraft','wordcraft']
+apps=['cadcraft','deckcraft','designcraft','effectcraft','figcraft','filmcraft','gridcraft','lightcraft','pdfcraft','photocraft','soundcraft','vectorcraft','wordcraft']
 for key in ['bubblewrap','bash','coreutils','python3','ffmpeg','git','badwater-craft-mcp','craft-defaults',*apps]:
  value=paths[key];assert value.startswith('/nix/store/') and Path(value).exists(),key
 output=(args.output or Path(tempfile.mkdtemp(prefix='badwater-craft-acceptance-'))).absolute();assert str(output).startswith('/tmp/') and output.resolve()==output and not output.is_symlink();output.mkdir(mode=0o700,exist_ok=True);assert not list(output.iterdir())

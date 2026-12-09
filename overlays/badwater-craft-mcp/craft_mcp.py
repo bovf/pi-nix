@@ -1,4 +1,5 @@
 """Scoped, network-disabled launcher for verified native Craft stdio servers; no tool replacement."""
+import json
 import os
 import re
 import shlex
@@ -34,7 +35,7 @@ def main():
         raise ValueError("usage: badwater-craft-mcp CONFIG.json")
     config = {**load_json(Path(os.environ["BADWATER_CRAFT_DEFAULTS"])), **load_json(Path(sys.argv[1]))}
     app = config["application"]
-    supported = {"cadcraft", "deckcraft", "designcraft", "effectcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"}
+    supported = {"cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"}
     if app not in supported:
         raise ValueError("application has no verified native MCP interface")
     policy = Policy(config)
@@ -49,6 +50,12 @@ def main():
         argv += ["--headless"]
     if app == "lightcraft":
         argv += ["--library", str(root / "library")]
+    if app == "figcraft":
+        # In addition to Bubblewrap, the headless engine enforces its own file and network policy.
+        figcraft_reads = [str(p) for p in policy.read_roots if p.exists()]
+        for directory in figcraft_reads:
+            argv += ["--automation-read-root", directory]
+        argv += ["--automation-write-root", str(root)]
     # The native child sees only its own application output tree, not sibling outputs.
     command = scoped_command(config, app, argv, root)
     expected = {
@@ -58,6 +65,10 @@ def main():
         "pdfcraft": [b"pdfcraft-cli: MCP server on stdio (protocol 2025-06-18); close stdin to stop\n"],
         "vectorcraft": [(f"vectorcraft-cli: files confined: read /; write {root}\n").encode(), b"vectorcraft-cli: MCP server on stdio (headless)\n"],
     }.get(app, [])
+    if app == "figcraft":
+        roots = json.dumps({"read": [*figcraft_reads, str(root)], "write": [str(root)]}, ensure_ascii=False, separators=(",", ":"))
+        expected = [b"figcraft MCP server (headless (in-process engine session; no window)) on stdio\n",
+                    f"file access confined to {roots}\n".encode()]
     # Retain exact known informational startup lines locally, once only. Never mask warnings/errors.
     process = subprocess.Popen(command, stdin=sys.stdin.buffer, stdout=sys.stdout.buffer, stderr=subprocess.PIPE)
     stderr = process.stderr

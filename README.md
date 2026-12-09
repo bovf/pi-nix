@@ -611,4 +611,4 @@ filesystem/network sandbox documented above for manual runtime tests.
 
 ## Standalone Craft MCP
 
-`badwater-craft-mcp` supplies the private namespace launcher for verified native Craft apps. `tests/craft-native/run.py --paths PATHS.json` exercises confinement and each of the twelve admitted apps with synthetic input. No Pi video worker, model weights or swarm runtime is required.
+`badwater-craft-mcp` supplies the private namespace launcher for verified native Craft apps. FigCraft runs headless with native automation roots inside the existing Bubblewrap network/filesystem isolation; it never attaches to the desktop or connects to Figma. Consumers must select it explicitly. `tests/craft-native/run.py --paths PATHS.json` exercises confinement and the thirteen supported apps with synthetic input, including a FigCraft project save/export and rejected outside-root access. No Pi video worker, model weights or swarm runtime is required.

@@ -32,7 +32,10 @@ in
         --set BADWATER_CRAFT_DEFAULTS ${defaults} \
         --set PYTHONDONTWRITEBYTECODE 1
     '';
-    passthru = {inherit defaults;};
+    passthru = {
+      inherit defaults;
+      supportsFigCraft = true;
+    };
     doInstallCheck = true;
     installCheckPhase = ''
       PYTHONPYCACHEPREFIX="$TMPDIR/bytecode" ${python3}/bin/python3 -m compileall -q "$out/lib/badwater-craft-mcp"
