@@ -1,0 +1,59 @@
+{
+  "anti-slop": {
+    "hash": "sha256-626nqJJTK6U9ZBDH6jSwMgihHnDExSbD3zMomj4QSQ4=",
+    "ref": "v4.1.0",
+    "repo": "miqdadbadjuber/anti-slop",
+    "rev": "aff9f88931fd0b168d4d350e6a94c17cd9682c7e",
+    "version": "4.1.0"
+  },
+  "humanlayer-skills": {
+    "hash": "sha256-ZuDObFjOFAahsvrxqDbL9FHrMVWx6Lnh5dttdsW+czo=",
+    "ref": "HEAD",
+    "repo": "humanlayer/skills",
+    "rev": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
+    "version": "0-unstable-4d69d20f6e9b"
+  },
+  "i-have-adhd": {
+    "hash": "sha256-ptb/D+74lo0JKse+QCCSVxWzhlqYbqY71lbrulchvNM=",
+    "ref": "v0.5.0",
+    "repo": "ayghri/i-have-adhd",
+    "rev": "8347fdd7968f65f25748708f3baa59626b42dce5",
+    "version": "0.5.0"
+  },
+  "pixelcore": {
+    "hash": "sha256-2i90ucch1p443RHFqcKEvpvfvpmS/zbvV1gfTEGy1A0=",
+    "ref": "v0.2.0",
+    "repo": "xikhar/pixelcore",
+    "rev": "d6ed15e496217985402e6ef0f6c37bb6d35d7b42",
+    "version": "0.2.0"
+  },
+  "raea": {
+    "hash": "sha256-mhSVPC/N/Q0TSeXqnM4zPfEy1iVi222TbOutBccuhe4=",
+    "ref": "v0.1.17",
+    "repo": "shinyobjectz/raea",
+    "rev": "c2e6e259d1941dd2d3f18fe44d9e0642bf7ebfd1",
+    "version": "0.1.17",
+    "binaryHash": "sha256-QxeYKKDUt8aJvFhB2x3fT6qvkTLF4cVSXBkdoAvXu0Y="
+  },
+  "sculta": {
+    "hash": "sha256-EzuObKYNDIoBCP9i11rmeK2XAmAJUlwbiuTCkPbKz7U=",
+    "ref": "pinned",
+    "repo": "wrong-nebula/sculta",
+    "rev": "ef4024e5ae314b951fd5aa147f6e85c9084e0f64",
+    "version": "0.4.6-unstable-ef4024e5"
+  },
+  "spec-kit": {
+    "hash": "sha256-DhBGjuP65lG1zE8nEJa1yZWOfOv/WM+wvFH00RpHe0k=",
+    "ref": "v1.4.9",
+    "repo": "github/spec-kit",
+    "rev": "37ab63b4bd3040d66dbdabfe212007500bf34b9d",
+    "version": "1.4.9"
+  },
+  "unslop-anything": {
+    "hash": "sha256-sNpMufmj/+ibeEBHRZoExIWaq5LAOs7qJST1pb+tB4E=",
+    "ref": "v3.5.0",
+    "repo": "erkamyaman/unslop-anything",
+    "rev": "88363dd597b7b875f9baa6192c06d2603a890d2b",
+    "version": "3.5.0"
+  }
+}

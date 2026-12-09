@@ -20,7 +20,7 @@ overlays.pi-coding-agent
 overlays.pi-vim
 overlays.pi-search
 overlays.pi-packages
-overlays.badwater-senior-swarm
+overlays.badwater-craft-mcp
 overlays.badwater-gitlab
 overlays.badwater-screenshot
 overlays.visual-skills
@@ -34,7 +34,7 @@ packages.${system}.rpiv-todo
 packages.${system}.pi-archimedes
 packages.${system}.pi-subagents
 packages.${system}.remote-pi
-packages.${system}.plannotator-pi-extension
+packages.${system}.pi-open-tui
 packages.${system}.ponytail
 packages.${system}.pi-wait-what
 packages.${system}.pi-lsp
@@ -44,12 +44,9 @@ packages.${system}.pi-goal
 packages.${system}.pi-taste-skill
 packages.${system}.pi-cook
 packages.${system}.pi-apple-design
-packages.${system}.badwater-senior-swarm
 packages.${system}.badwater-gitlab
 # Linux-only local runtimes:
-packages.${system}.badwater-senior-swarm-browser
 packages.${system}.badwater-screenshot
-packages.${system}.badwater-video
 packages.${system}.badwater-craft-mcp
 # x86_64-linux-only complete native/static bundle:
 packages.x86_64-linux.rea
@@ -75,7 +72,7 @@ Subagents 0.90.0 uses native SDK sessions, not the retired Unix transport.
 Pi1.3 fixed the stale install probe upstream, so its local substitution stays retired.
 Native install, SDK and actual footer gates remain mandatory.
 
-The 2026-12-09 local candidate selects Plannotator **0.29.26**, LSP **0.49.14**,
+The pre-retirement 2026-12-09 candidate selected Plannotator **0.29.26**, LSP **0.49.14**,
 Chrome DevTools **0.54.7**, BTW **0.66.0** and Goal **0.55.13**. Archimedes
 and rpiv-todo stay at 2.16.0, Subagents at 0.90.0, Remote Pi at 0.7.0,
 Hunk at stable 0.25.0 and the UX/UI kit at 3.1.1. The 12 refreshed npm
@@ -88,9 +85,17 @@ or reference text. No publication or activation is implied by these checks.
 
 The coding-agent root is `lib/pi/node_modules/@earendil-works/pi-coding-agent`;
 its shared peers are hoisted in `lib/pi/node_modules`. Native `remote-pi` links
-point at those exact modules. Public package/overlay/registry names are unchanged.
+point at those exact modules. The maintained UI and retirements are described below.
 Extensions are built Nix-natively from npm tarballs, managed lockfiles, or pinned
 GitHub sources; no runtime/global npm installation is needed.
+
+## RPIV components
+
+Keep `rpiv-todo` as its existing standalone npm package. `overlays.rpiv` provides independent, default-unselected `rpiv-btw`, `rpiv-ask-user-question`, `rpiv-skill-changelog` and `rpiv-skill-create-handoff` outputs; all five appear separately in `pkgs.piPackages`. The two skill-only ports ship no Pi extension, dispatch engine, shell expander or setup command. The source [pin](pkgs/rpiv/pin.json) must match the stable Todo npm Git revision and Git tag; the full updater checks both. No root npm install, speech models or telemetry. Run `nix build --no-link .#checks.x86_64-linux.rpiv-components` to check each selection.
+
+## Community skill packages
+
+The `community-skills` overlay adds `pi-i-have-adhd`, `pi-spec-kit`, `pi-unslop-anything`, `pi-anti-slop` and `pi-humanlayer-skills`; x86_64 Linux additionally exports `pi-raea`, `pi-pixelcore` and `pi-sculta`. The `piPackages` registry omits the `pi-` prefix for these eight. The `cliPackage` passthru for Spec Kit and the three creative CLIs is also declared in `piHomePackages`; Badwater installs just the CLI when its Pi package is selected, not an entire Pi manifest in PATH. [Pins and channels](pkgs/community-skills/pins.json) are checked by the full updater; Sculta stays at its explicit post-rename commit. The native package check is `checks.<system>.community-skills`.
 
 ## OpenAI subscription maximum context
 
@@ -114,7 +119,7 @@ pkgs.piPackages.rpiv-todo
 pkgs.piPackages.pi-archimedes
 pkgs.piPackages.pi-subagents
 pkgs.piPackages.remote-pi
-pkgs.piPackages.plannotator-pi-extension
+pkgs.piPackages.pi-open-tui
 pkgs.piPackages.ponytail
 pkgs.piPackages.pi-wait-what
 pkgs.piPackages.pi-lsp
@@ -124,18 +129,16 @@ pkgs.piPackages.pi-goal
 pkgs.piPackages.taste-skill
 pkgs.piPackages.cook
 pkgs.piPackages.apple-design
-pkgs.piPackages.badwater-senior-swarm
 pkgs.piPackages.badwater-gitlab
 # Linux only:
 pkgs.piPackages.badwater-screenshot
-pkgs.piPackages.badwater-video
 ```
 
 `hunk-review` reuses the skill shipped in Hunk's own flake package; it does not copy or fork the upstream skill. The packaged `pi-archimedes` leaves clipboard images to Pi core and delegation to `pi-subagents`, avoiding duplicate shortcuts and tools.
 
 Archimedes 2.10.4 fixes its footer color upstream. Successful unmodified rendering
 tripped the old obsolescence guard, so its info-to-accent patch/negative probe are
-retired. The enabled footer still has mandatory actual rendering, zero-stderr and
+retired. This optional package still has mandatory actual rendering, zero-stderr and
 timeout checks that block dependent generations.
 
 Each entry is shaped like:
@@ -161,22 +164,11 @@ GLab CLI. It adds no startup extension or MCP proxy; Home Manager owns a disable
 native HTTP MCP entry and the human authorizes each machine separately.
 [Package and offline checks](docs/gitlab.md).
 
-## Badwater Senior Swarm
+## Open TUI and retired packages
 
-`badwater-senior-swarm` packages parent-only, source/plan-bound review and build resources
-with exact host Pi/subagents peers and curated source-pinned Superpowers,
-Impeccable, Trail of Bits and Vercel references. It installs no global bootstrap
-and changes no provider/model defaults. The optional Linux-only
-`badwater-senior-swarm-browser` provides finite fresh-profile Playwright/axe evidence in
-private filesystem/network namespaces, with explicit origin authorization and
-no host CDP/cookies. Home Manager opt-in and MCP/Context7 policy belong to
-`badwater-ai`; package presence alone does not authorize a swarm or browser run.
-Start with [workflow, approval, recovery and verified delivery](docs/badwater-senior-swarm.md).
-The [Librarian](docs/librarian.md) reviews documentation freshness and readability,
-writes only approved scoped docs tasks after relevant code, and independently
-checks the final integrated documentation.
-See [packaging, settings precedence, licenses, browser interface and bounded
-validation](docs/badwater-senior-swarm-packaging.md) for the producer contract.
+[Open TUI](https://github.com/OldSuns/pi-open-tui) is packaged from npm 0.4.10 (upstream commit `75068a535e7adb18e4a3ed1d25316361aadeb6aa`). Its only private runtime dependency is `diff`; the Pi peer modules come from the selected host Pi. Automatic footer probes wait for project trust. Use `/open-tui` for its settings. The native CLI/PTY check is `checks.<system>.pi-open-tui`.
+
+Archimedes and its renderer check remain maintained for opt-in consumers. Plannotator, Senior Swarm and Pi video editing are no longer packages or updater targets. The isolated browser for screenshots and the standalone Craft MCP sandbox remain independent of those retired packages.
 
 ## UX/UI skills for Pi
 
@@ -209,10 +201,9 @@ Then in a `badwater-ai` consumer:
 ```nix
 badwater.ai.pi.packages = with pkgs.piPackages; [
   hunk-review
-  pi-archimedes
+  pi-open-tui
   pi-subagents
   remote-pi
-  plannotator-pi-extension
   ponytail
   pi-wait-what
   pi-lsp
@@ -249,16 +240,15 @@ rpiv-todo
 pi-archimedes
 pi-subagents
 remote-pi
-plannotator-pi-extension
+pi-open-tui
 ponytail
 pi-wait-what
 pi-lsp
 pi-chrome-devtools
 pi-btw
 pi-goal
-badwater-senior-swarm / badwater-senior-swarm-browser (including axe-core)
-badwater-gitlab / badwater-screenshot
-badwater-video / badwater-craft-mcp
+badwater-gitlab / badwater-screenshot (including its isolated browser and axe-core)
+badwater-craft-mcp
 ux-ui-agent-skills (23 portable skills + immutable kit/scoped QA runtime)
 ```
 
@@ -619,10 +609,6 @@ browser, device, credential or interactive-workflow acceptance. Use the private
 filesystem/network sandbox documented above for manual runtime tests.
 [Source/license/update/safety details](docs/rea.md).
 
-## Local native video editing
+## Standalone Craft MCP
 
-See [engine/CLI/MCP/skill, security, examples and native tests](docs/video-editing.md). Policy and host selection remain in badwater-ai/pl-badwater; no live provider or activation is implied.
-
-### Editorial stack
-
-The runtime0.2 adds word-time/separate-stream/windowed evidence, source-backed idea/moment indexing, declarative plan-v2 layers/reframing/retiming/audio tracks, native EffectCraft word animations/transparent handoff, beat-anchored Sound mixes and resumable distinct short batches. V1 remains supported; final approval and model-sharing remain separate user decisions. See [the schema/workflow](overlays/badwater-video/skills/video-editing/references/editorial.md). Optional immutable MIT small.en weights are487,614,201 bytes, SHA256 `c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d`, at the same pinned Whisper model revision; tiny.en stays default. A clear synthetic two-window statement measured tiny.en1.86s/WER0.036 vs small.en7.80s/WER0; this is not a noisy-gameplay benchmark or guaranteed quality gain.
+`badwater-craft-mcp` supplies the private namespace launcher for verified native Craft apps. `tests/craft-native/run.py --paths PATHS.json` exercises confinement and each of the twelve admitted apps with synthetic input. No Pi video worker, model weights or swarm runtime is required.

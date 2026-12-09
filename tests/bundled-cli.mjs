@@ -65,7 +65,7 @@ const response = records.find(r => r.id === "resources");
 assert.equal(response?.success, true);
 const commands = response.data.commands;
 assert.equal(commands.filter(c => c.name === "mcp").length, 1, "builtin MCP must remain the sole owner");
-for (const name of ["remote-pi", "lsp", "chrome-devtools", "goal", "btw"]) {
+for (const name of ["remote-pi", "lsp", "chrome-devtools", "goal", "btw", "open-tui"]) {
   if (packages.some(p => p.includes(name))) {
     assert(commands.some(c => c.name === name), `missing packaged /${name}`);
   }
@@ -75,6 +75,11 @@ assert.deepEqual(events.map(e => e.event), ["session_start", "session_shutdown"]
 assert.equal(events[0].mode, "rpc");
 assert.equal(events[0].reason, "startup");
 assert.equal(events[1].reason, "quit");
+if (packages.some(p => p.includes("rpiv-todo"))) {
+  assert.equal(commands.filter(c => c.name === "todos").length, 1);
+  assert(events[1].tools.includes("todo"), "Todo did not register its tool");
+  if (packages.some(p => p.includes("pi-btw"))) assert.equal(commands.filter(c => c.name === "btw").length, 1);
+}
 const archimedes = packages.find(p => p.includes("pi-archimedes"));
 if (archimedes) {
   const manifest = JSON.parse(await readFile(`${archimedes}/package.json`, "utf8"));

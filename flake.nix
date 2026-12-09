@@ -54,12 +54,13 @@
     piSearchOverlay = import ./overlays/pi-search {};
     piPackagesOverlay = import ./overlays/pi-packages {inherit hunk;};
     piCodingAgentOverlay = import ./overlays/pi-coding-agent {inherit pi-upstream;};
-    videoOverlay = import ./overlays/badwater-video {};
+    craftMcpOverlay = final: prev: prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {badwater-craft-mcp = final.callPackage ./overlays/badwater-craft-mcp/package.nix {};};
     reaOverlay = import ./overlays/rea {};
-    seniorSwarmOverlay = import ./overlays/badwater-senior-swarm {};
     gitlabOverlay = import ./overlays/badwater-gitlab {};
     screenshotOverlay = import ./overlays/badwater-screenshot {};
     uxUiSkillsOverlay = import ./overlays/ux-ui-agent-skills {};
+    communityOverlay = import ./overlays/community-skills {};
+    rpivOverlay = import ./overlays/rpiv {};
     visualSkillsOverlay = import ./overlays/visual-skills {inherit taste-skill cook emilkowalski-skills;};
 
     defaultOverlay = final: prev:
@@ -67,13 +68,14 @@
       // (piSearchOverlay final prev)
       // (piPackagesOverlay final prev)
       // (piCodingAgentOverlay final prev)
-      // (videoOverlay final prev)
+      // (craftMcpOverlay final prev)
       // (reaOverlay final prev)
-      // (seniorSwarmOverlay final prev)
       // (gitlabOverlay final prev)
       // (screenshotOverlay final prev)
       // (uxUiSkillsOverlay final prev)
-      // (visualSkillsOverlay final prev);
+      // (visualSkillsOverlay final prev)
+      // (communityOverlay final prev)
+      // (rpivOverlay final prev);
   in {
     overlays = {
       default = defaultOverlay;
@@ -81,13 +83,14 @@
       pi-search = piSearchOverlay;
       pi-packages = piPackagesOverlay;
       pi-coding-agent = piCodingAgentOverlay;
-      badwater-video = videoOverlay;
+      badwater-craft-mcp = craftMcpOverlay;
       rea = reaOverlay;
-      badwater-senior-swarm = seniorSwarmOverlay;
       badwater-gitlab = gitlabOverlay;
       badwater-screenshot = screenshotOverlay;
       ux-ui-agent-skills = uxUiSkillsOverlay;
       visual-skills = visualSkillsOverlay;
+      community-skills = communityOverlay;
+      rpiv = rpivOverlay;
     };
 
     packages = forAllSystems (system: let
@@ -98,18 +101,18 @@
       };
     in
       {
-        inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi plannotator-pi-extension ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
-        inherit (pkgs) pi-taste-skill pi-cook pi-apple-design;
-        badwater-senior-swarm = pkgs.badwater-senior-swarm;
+        inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi pi-open-tui ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
+        inherit (pkgs) pi-taste-skill pi-cook pi-apple-design pi-i-have-adhd pi-spec-kit pi-unslop-anything pi-anti-slop pi-humanlayer-skills;
+        inherit (pkgs) rpiv-btw rpiv-ask-user-question rpiv-skill-changelog rpiv-skill-create-handoff;
         badwater-gitlab = pkgs.badwater-gitlab;
         hunk-review = pkgs.piPackages.hunk-review.package;
         default = pkgs.pi-coding-agent;
       }
       // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        inherit (pkgs) badwater-video badwater-craft-mcp badwater-senior-swarm-browser badwater-screenshot ux-ui-agent-skills;
+        inherit (pkgs) badwater-craft-mcp badwater-screenshot ux-ui-agent-skills;
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-        inherit (pkgs) rea;
+        inherit (pkgs) rea pi-raea pi-pixelcore pi-sculta;
       });
 
     # This package runs the footer checks during its build, not only via flake check.
@@ -118,6 +121,18 @@
       core = self.packages.${system}.pi-coding-agent;
     in
       {
+        rpiv-components = pkgs.runCommand "rpiv-components-tests" {nativeBuildInputs = [core.nodejs pkgs.git pkgs.coreutils];} ''
+          export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/config" PI_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1
+          mkdir -p "$HOME"; cd "$HOME"
+          timeout 75 node ${./tests/rpiv-components.mjs} ${core} ${with self.packages.${system}; pkgs.lib.concatStringsSep " " (map toString [rpiv-todo pi-btw rpiv-btw rpiv-ask-user-question rpiv-skill-changelog rpiv-skill-create-handoff])}
+          mkdir "$TMPDIR/tui"
+          (cd "$TMPDIR/tui" && HOME="$PWD" TERM=xterm-256color timeout 60 ${pkgs.python3}/bin/python3 ${./tests/pi-open-tui.py} ${core} ${self.packages.${system}.pi-open-tui} ${self.packages.${system}.rpiv-todo} ${self.packages.${system}.pi-btw})
+          touch "$out"
+        '';
+        community-skills = import ./tests/community-skills.nix {
+          inherit pkgs core;
+          packages = self.packages.${system};
+        };
         visual-skills = import ./tests/visual-skills.nix {
           inherit pkgs core;
           inherit (self.packages.${system}) pi-taste-skill pi-cook pi-apple-design;
@@ -133,6 +148,16 @@
             touch "$out"
           '';
         archimedes-footer = self.packages.${system}.pi-archimedes;
+        pi-open-tui = let
+          ui = self.packages.${system}.pi-open-tui;
+        in
+          pkgs.runCommand "pi-open-tui-tests" {nativeBuildInputs = [core.nodejs pkgs.python3 pkgs.git pkgs.coreutils];} ''
+            export PI_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1 TERM=xterm-256color
+            mkdir -p "$TMPDIR/rpc" "$TMPDIR/tui"
+            (cd "$TMPDIR/rpc" && HOME="$PWD" timeout 75 node ${./tests/bundled-cli.mjs} ${core} ${ui})
+            (cd "$TMPDIR/tui" && HOME="$PWD" timeout 60 python3 ${./tests/pi-open-tui.py} ${core} ${ui})
+            touch "$out"
+          '';
         badwater-gitlab =
           pkgs.runCommand "badwater-gitlab-native-tests" {
             nativeBuildInputs = [core.nodejs pkgs.coreutils];
@@ -143,35 +168,9 @@
             timeout --kill-after=5s 90s node ${./tests/gitlab-native.mjs} ${core} ${self.packages.${system}.badwater-gitlab}
             touch "$out"
           '';
-        badwater-senior-swarm-native =
-          pkgs.runCommand "badwater-senior-swarm-native-tests" {
-            nativeBuildInputs = [core.nodejs pkgs.git pkgs.bash pkgs.coreutils];
-          } ''
-            export HOME="$TMPDIR/home" XDG_STATE_HOME="$TMPDIR/state" PI_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1 BADWATER_SENIOR_SWARM_NATIVE_FIXTURE=1
-            mkdir -p "$HOME" "$TMPDIR/work"
-            cd "$TMPDIR/work"
-            timeout --kill-after=5s 120s node ${./pkgs/badwater-senior-swarm/tests/native.mjs} ${self.packages.${system}.badwater-senior-swarm}
-            touch "$out"
-          '';
-        badwater-senior-swarm =
-          pkgs.runCommand "badwater-senior-swarm-runtime-tests" {
-            nativeBuildInputs = [core.nodejs pkgs.git pkgs.bash pkgs.coreutils];
-          } ''
-            export HOME="$TMPDIR/home" TMPDIR="$TMPDIR" PI_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1
-            mkdir -p "$HOME" "$TMPDIR/work"
-            cp -r ${self.packages.${system}.badwater-senior-swarm} "$TMPDIR/work/badwater-senior-swarm"
-            chmod -R u+w "$TMPDIR/work/badwater-senior-swarm"
-            cd "$TMPDIR/work/badwater-senior-swarm"
-            mapfile -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' ! -name 'browser*.test.mjs' | sort)
-            test "''${#tests[@]}" -gt 0
-            timeout --kill-after=5s 120s node --test "''${tests[@]}"
-            touch "$out"
-          '';
       }
       // nixpkgs.lib.optionalAttrs (system != "aarch64-darwin") {
-        badwater-video = self.packages.${system}.badwater-video;
         ux-ui-agent-skills = self.packages.${system}.ux-ui-agent-skills;
-        badwater-senior-swarm-browser = self.packages.${system}.badwater-senior-swarm-browser;
         badwater-screenshot =
           pkgs.runCommand "badwater-screenshot-tests" {
             nativeBuildInputs = [self.packages.${system}.badwater-screenshot.pythonPackage core.nodejs pkgs.coreutils];
@@ -180,6 +179,8 @@
             mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$TMPDIR/work"
             cd "$TMPDIR/work"
             python ${self.packages.${system}.badwater-screenshot}/tests/test_backend.py
+            BADWATER_SCREENSHOT_BROWSER_COMMAND=${self.packages.${system}.badwater-screenshot.browser}/bin/badwater-screenshot-browser \
+              timeout 110 node --test ${./pkgs/badwater-screenshot-browser/tests/browser-smoke.test.mjs}
             timeout --kill-after=5s 90s node ${./tests/screenshot-native.mjs} ${core} ${self.packages.${system}.badwater-screenshot} ${self.packages.${system}.badwater-screenshot.pythonPackage}/bin/python
             touch "$out"
           '';

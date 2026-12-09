@@ -270,12 +270,13 @@
         nix flake update hunk/bun2nix hunk/systems hunk/bun2nix/flake-parts hunk/bun2nix/treefmt-nix
 
         update_simple_npm "pi-vim" "pi-vim" "overlays/pi-vim/default.nix"
-        update_simple_npm "axe" "axe-core" "overlays/badwater-senior-swarm/default.nix"
+        update_simple_npm "axe" "axe-core" "overlays/badwater-screenshot/browser.nix"
         update_pi_package "rpiv-todo" "@juicesharp/rpiv-todo" "pkgs/rpiv-todo"
+        python3 ${./update-rpiv.py} pkgs/rpiv-todo/package-lock.json pkgs/rpiv/pin.json
         update_pi_package "pi-archimedes" "pi-archimedes" "pkgs/pi-archimedes"
         update_pi_package "pi-subagents" "pi-subagents" "pkgs/pi-subagents"
         update_pi_package "remote-pi" "remote-pi" "pkgs/remote-pi" "$(cat pkgs/remote-pi/host-peers.jq) | del(.devDependencies)"
-        update_pi_package "plannotator-pi-extension" "@plannotator/pi-extension" "pkgs/pi-extension"
+        update_pi_package "pi-open-tui" "pi-open-tui" "pkgs/pi-open-tui" 'del(.devDependencies, .peerDependencies)'
         update_pi_package "pi-wait-what" "@narumitw/pi-wait-what" "pkgs/pi-wait-what" "del(.devDependencies, .peerDependencies)"
         update_pi_package "pi-lsp" "@narumitw/pi-lsp" "pkgs/pi-lsp" "del(.devDependencies, .peerDependencies)"
         update_pi_package "pi-chrome-devtools" "@narumitw/pi-chrome-devtools" "pkgs/pi-chrome-devtools" "del(.devDependencies, .peerDependencies)"
@@ -285,8 +286,9 @@
         python3 ${./audit-rea-ghidra.py}
         update_pi_package "rea" "rea-agents" "pkgs/rea" "$(cat pkgs/rea/package-filter.jq)" "overlays/rea/default.nix"
         update_ux_ui_skills
+        python3 ${./update-community.py} pkgs/community-skills/pins.json
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#plannotator-pi-extension .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-video .#badwater-craft-mcp .#badwater-senior-swarm .#badwater-senior-swarm-browser .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#pi-open-tui .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-craft-mcp .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills .#checks.${system}.pi-open-tui .#checks.${system}.community-skills .#checks.${system}.rpiv-components --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

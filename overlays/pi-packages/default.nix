@@ -88,19 +88,14 @@ in {
         package = final.badwater-gitlab;
       };
 
-      badwater-senior-swarm = {
-        name = "badwater-senior-swarm";
-        package = final.badwater-senior-swarm;
-      };
-
       remote-pi = {
         name = "remote-pi";
         package = final.remote-pi;
       };
 
-      plannotator-pi-extension = {
-        name = "plannotator-pi-extension";
-        package = final.plannotator-pi-extension;
+      pi-open-tui = {
+        name = "pi-open-tui";
+        package = final.pi-open-tui;
       };
 
       ponytail = {
@@ -133,6 +128,16 @@ in {
         package = final.pi-goal;
       };
     }
+    // prev.lib.genAttrs ["rpiv-btw" "rpiv-ask-user-question" "rpiv-skill-changelog" "rpiv-skill-create-handoff"] (name: {
+      inherit name;
+      package = final.${name};
+    })
+    // prev.lib.genAttrs (["i-have-adhd" "spec-kit" "unslop-anything" "anti-slop" "humanlayer-skills"]
+      ++ prev.lib.optionals (prev.stdenv.hostPlatform.system == "x86_64-linux") ["raea" "pixelcore" "sculta"])
+    (name: {
+      inherit name;
+      package = final."pi-${name}";
+    })
     // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
       badwater-screenshot = {
         name = "badwater-screenshot";
@@ -141,10 +146,6 @@ in {
       ux-ui-agent-skills = {
         name = "ux-ui-agent-skills";
         package = final.ux-ui-agent-skills;
-      };
-      badwater-video = {
-        name = "badwater-video";
-        package = final.badwater-video;
       };
     };
 
@@ -336,38 +337,44 @@ in {
     };
   };
 
-  plannotator-pi-extension = prev.buildNpmPackage rec {
-    pname = "plannotator-pi-extension";
-    version = "0.29.26";
-
+  pi-open-tui = prev.buildNpmPackage rec {
+    pname = "pi-open-tui";
+    version = "0.4.10";
     src = prev.fetchurl {
-      url = "https://registry.npmjs.org/@plannotator/pi-extension/-/pi-extension-${version}.tgz";
-      hash = "sha512-V3o7TLCWLGGUvjsIDAMaN+7xmuBpMBO//JT6qW5zK4l5Y+PsbzlPde1MzrzL4uJb8GG2Aj3+3hVXkqO8LRNw6A==";
+      url = "https://registry.npmjs.org/pi-open-tui/-/pi-open-tui-${version}.tgz";
+      hash = "sha512-feKaxcrfnVlAI0a6nU3NexBTEdE29pCmrDFv4c5JUhC+GZ20iGcR4d3X/MV72SuCUsQyNjYpegDQaNq17QrfTQ==";
     };
-
     sourceRoot = "package";
-    npmDepsHash = "sha256-0ttjwS3AEwLbttPjmxJUUiC7MDfEKKNWNTtXYupZ7fE=";
+    npmDepsHash = "sha256-Rjv/TAa0TtknzHVxn1NHd66gzOniutyP2ihTk8PDgkc=";
     npmDepsFetcherVersion = 2;
     dontNpmBuild = true;
-    npmFlags = ["--legacy-peer-deps" "--omit=dev"];
-    npmInstallFlags = ["--legacy-peer-deps" "--omit=dev"];
-    npm_config_legacy_peer_deps = "true";
+    npmFlags = ["--legacy-peer-deps" "--omit=dev" "--ignore-scripts"];
 
     postPatch = ''
-      cp ${../../pkgs/pi-extension/package-lock.json} package-lock.json
+      mv package.json package.json.upstream
+      ${prev.jq}/bin/jq 'del(.devDependencies, .peerDependencies)' package.json.upstream > package.json
+      cp ${../../pkgs/pi-open-tui/package-lock.json} package-lock.json
+      # Automatic footer decoration must not launch project commands before trust.
+      substituteInPlace extensions/open-tui/index.ts \
+        --replace-fail 'if (!segs.gitBranch && !segs.gitStatus)' 'if (!ctx.isProjectTrusted() || (!segs.gitBranch && !segs.gitStatus))'
+      substituteInPlace extensions/open-tui/runtime.ts \
+        --replace-fail 'if (!matchesDef(cwd, def)) continue;' 'if (!matchesDef(cwd, def)) continue; if (!projectTrusted) return { name: def.name };'
     '';
-
     installPhase = ''
       runHook preInstall
-      mkdir -p $out
-      cp -r . $out/
+      mkdir -p "$out/node_modules/@earendil-works"
+      cp -r extensions LICENSE "$out/"
+      cp package.json.upstream "$out/package.json"
+      cp -r node_modules/diff "$out/node_modules/"
+      for peer in pi-ai pi-coding-agent pi-tui; do
+        ln -s ${final.pi-coding-agent}/lib/pi/node_modules/@earendil-works/"$peer" "$out/node_modules/@earendil-works/$peer"
+      done
       runHook postInstall
     '';
-
     meta = {
-      description = "Plannotator Pi extension for interactive plan and code review annotations";
-      homepage = "https://github.com/backnotprop/plannotator";
-      license = with prev.lib.licenses; [mit asl20];
+      description = "Open TUI header, editor and footer for Pi";
+      homepage = "https://github.com/OldSuns/pi-open-tui";
+      license = prev.lib.licenses.mit;
       platforms = prev.lib.platforms.unix;
     };
   };

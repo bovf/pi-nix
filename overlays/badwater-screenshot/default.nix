@@ -1,6 +1,10 @@
 {}: final: prev:
 prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux (let
   python = prev.python3.withPackages (ps: [ps.mcp ps.pillow]);
+  browser = import ./browser.nix {
+    inherit prev;
+    node = final.pi-coding-agent.nodejs;
+  };
 in {
   badwater-screenshot = prev.stdenvNoCC.mkDerivation {
     pname = "badwater-screenshot";
@@ -13,7 +17,7 @@ in {
       cp -r . "$out/"
       cat > "$out/paths.json" <<'JSON'
       ${builtins.toJSON {
-        browser = "${final.badwater-senior-swarm-browser}/bin/badwater-senior-swarm-browser";
+        browser = "${browser}/bin/badwater-screenshot-browser";
         niri = "${prev.niri}/bin/niri";
         grim = "${prev.grim}/bin/grim";
         spectacle = "${prev.kdePackages.spectacle}/bin/spectacle";
@@ -25,6 +29,7 @@ in {
       runHook postInstall
     '';
     passthru = {
+      inherit browser;
       pythonPackage = python;
       cliPackage = prev.runCommand "badwater-screenshot-cli" {} ''
         mkdir -p "$out/bin"

@@ -19,6 +19,17 @@ def shell_section(start, end):
     return textwrap.dedent(updater.split(start, 1)[1].split(end, 1)[0]).replace("''${", "${")
 
 
+# The private release binaries are never added to all-platform base packages.
+community = json.loads((ROOT / "pkgs/community-skills/pins.json").read_text())
+assert len(community) == 8 and community["sculta"]["ref"] == "pinned"
+assert all(re.fullmatch(r"[a-f0-9]{40}", p["rev"]) and p["hash"].startswith("sha256-") for p in community.values())
+assert community["raea"]["binaryHash"].startswith("sha256-") and 'python3 ${./update-community.py}' in updater
+assert '.#checks.${system}.community-skills' in updater
+rpiv = json.loads((ROOT / "pkgs/rpiv/pin.json").read_text())
+assert rpiv["version"] == json.loads((ROOT / "pkgs/rpiv-todo/package-lock.json").read_text())["version"]
+assert re.fullmatch(r"[a-f0-9]{40}", rpiv["rev"]) and rpiv["hash"].startswith("sha256-")
+assert 'python3 ${./update-rpiv.py} pkgs/rpiv-todo/package-lock.json pkgs/rpiv/pin.json' in updater
+assert '.#checks.${system}.rpiv-components' in updater
 # Core source, catalog and dependency hashes are owned by the locked upstream flake.
 flake = (ROOT / "flake.nix").read_text()
 core = (ROOT / "overlays/pi-coding-agent/default.nix").read_text()
@@ -46,19 +57,21 @@ assert all(f'packages/{name}' not in core for name in ['protocol', 'client', 'se
 
 # Local packages still carry external dependencies: refresh axe and build every
 # advertised native runtime instead of freezing additions outside the old list.
-assert 'update_simple_npm "axe" "axe-core" "overlays/badwater-senior-swarm/default.nix"' in updater
-for name in ['badwater-video', 'badwater-craft-mcp', 'badwater-senior-swarm', 'badwater-senior-swarm-browser', 'badwater-gitlab', 'badwater-screenshot', 'ux-ui-agent-skills']:
+assert 'update_simple_npm "axe" "axe-core" "overlays/badwater-screenshot/browser.nix"' in updater
+for name in ['pi-open-tui', 'pi-archimedes', 'badwater-craft-mcp', 'badwater-gitlab', 'badwater-screenshot', 'ux-ui-agent-skills']:
     assert f'.#{name} ' in updater
+for retired in ['plannotator-pi-extension', 'badwater-video', 'badwater-senior-swarm']:
+    assert retired not in updater and retired not in flake
 simple = 'update_simple_npm() {' + shell_section('        update_simple_npm() {', '        update_pi_package() {')
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
-    overlay = tmp / 'overlays/badwater-senior-swarm/default.nix'
+    overlay = tmp / 'overlays/badwater-screenshot/browser.nix'
     overlay.parent.mkdir(parents=True)
-    original = (ROOT / 'overlays/badwater-senior-swarm/default.nix').read_text()
+    original = (ROOT / 'overlays/badwater-screenshot/browser.nix').read_text()
     overlay.write_text(original)
     subprocess.run(['bash', '-euc', '''
         npm_meta() { printf '%s' '{"dist-tags":{"latest":"9.9.9"},"versions":{"9.9.9":{"dist":{"integrity":"sha512-fixture","tarball":"https://registry.npmjs.org/axe-core/-/axe-core-9.9.9.tgz"}}}}'; }
-    ''' + simple + '\nupdate_simple_npm axe axe-core overlays/badwater-senior-swarm/default.nix\n'], cwd=tmp, check=True)
+    ''' + simple + '\nupdate_simple_npm axe axe-core overlays/badwater-screenshot/browser.nix\n'], cwd=tmp, check=True)
     updated = overlay.read_text()
     assert 'version = "9.9.9";' in updated and 'axe-core-9.9.9.tgz' in updated and 'hash = "sha512-fixture";' in updated
     assert updated.count('version = "0.1.0";') == original.count('version = "0.1.0";')

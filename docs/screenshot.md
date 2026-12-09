@@ -18,7 +18,7 @@ model sharing and publication each need operator-approved scope.
 
 Start with `/skill:badwater-screenshot <approved capture task>` and its
 [mode reference](../pkgs/badwater-screenshot/references/capture.md).
-Headless web/code uses the existing isolated Chromium/origin-mediation helper,
+Headless web/code uses the screenshot-owned isolated Chromium/origin-mediation helper,
 not personal cookies/CDP. A fresh render is not an existing authenticated tab.
 Code mode renders at most 40 escaped source lines and records the source hash;
 viewport clipping is a gap, and the image does not prove code executed.
@@ -44,8 +44,7 @@ Captures live under `$XDG_STATE_HOME/badwater-screenshot/captures/<id>` (fallbac
 `~/.local/state`). Directories `0700` / files `0600`, re-encoded PNGs, source/target/time/
 SHA/dimension receipts, no automatic cleanup or export. No arbitrary command or
 image-file reader is exposed. Publishing a capture needs approved documentation
-paths and pixel-content permission. The Librarian can consume parent-provided
-captures; its PNG assets are scoped and bounded, not ambient desktop authority.
+paths and pixel-content permission.
 
 The package uses Nix Python MCP/Pillow and managed Niri/grim/Spectacle/kdotool.
 MCP 1/2 import compatibility uses the single packaged SDK, not a runtime install.
