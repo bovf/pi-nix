@@ -28,14 +28,14 @@
 in {
   rea = prev.buildNpmPackage rec {
     pname = "rea";
-    version = "6.10.1";
+    version = "7.0.0";
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/rea-agents/-/rea-agents-${version}.tgz";
-      hash = "sha512-3AWrfFEXppvC98FWhZR2Tzulnqs5xJQrSKmAub6+QME/I58Pr3h8pHqqwM30z2DvlnIx/8Hsu8woMngfi4SNyg==";
+      hash = "sha512-aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==";
     };
     nodejs = prev.nodejs_22;
     sourceRoot = "package";
-    npmDepsHash = "sha256-8Cyioot1M7hTYkRwubuU3kLke0e6/RZrcF8c0xgAouM=";
+    npmDepsHash = "sha256-mHtQtjGyTT3IubAvNRjwrxfkPn3dJrI+YLXEciF2db8=";
     dontNpmBuild = true;
     npmFlags = ["--ignore-scripts" "--omit=dev" "--legacy-peer-deps"];
     nativeBuildInputs = [prev.makeWrapper prev.jq prev.autoPatchelfHook];
@@ -73,6 +73,7 @@ in {
         --set-default GHIDRA_INSTALL_DIR ${ghidra}/lib/ghidra \
         --set-default JAVA_HOME ${prev.openjdk25} \
         --set-default REA_ANALYSIS_PROVIDER ghidra \
+        --set-default REA_CLI_RETAINED_EVIDENCE_BYTES 0 \
         --set PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD 1
       # Nix owns installation/configuration; these upstream commands mutate it.
       substituteInPlace "$out/lib/rea/scripts/rea.mjs" \

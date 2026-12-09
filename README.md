@@ -56,7 +56,7 @@ packages.x86_64-linux.rea
 ```
 
 `pi-coding-agent` uses the official `earendil-works/pi` flake's Nix recipe,
-locked to Pi **1.7.0** (`fb0fe823539f6d04850f6e34748c01f01f212e1f`). The
+locked to Pi **1.8.0** (`867444aa64f64a5dd69efe74a620530fa5fd37ea`). The
 `pi-upstream` input selects stable release tags and follows this flake's nixpkgs.
 The operator approved leaving the lagging `stable` branch. The updater now resolves
 Pi/Hunk stable tags before locking, rather than selecting Hunk's beta main.
@@ -75,14 +75,16 @@ Subagents 0.90.0 uses native SDK sessions, not the retired Unix transport.
 Pi1.3 fixed the stale install probe upstream, so its local substitution stays retired.
 Native install, SDK and actual footer gates remain mandatory.
 
-The 2026-11-29 private candidate refreshes the owner inputs and dependency locks.
-Archimedes 2.16.0, rpiv-todo 2.16.0, Plannotator 0.29.8, Chrome DevTools 0.54.6,
-BTW 0.65.0 and Goal 0.55.11 advance. Hunk stays on stable 0.25.0 and the existing
-UX/UI kit stays at 3.1.1. [REA 6.10.1](docs/rea.md) retains Ghidra 12.2/JDK25.
-[Taste, Cook, and Apple Design](docs/visual-skills.md) add explicit-only
-resources, not additional extensions. Apple Design and its companion reference
-use one independently refreshable upstream source lock. Publish only
-`chore/update-pi-tooling-2026-11-29` until operator acceptance.
+The 2026-12-09 local candidate selects Plannotator **0.29.26**, LSP **0.49.14**,
+Chrome DevTools **0.54.7**, BTW **0.66.0** and Goal **0.55.13**. Archimedes
+and rpiv-todo stay at 2.16.0, Subagents at 0.90.0, Remote Pi at 0.7.0,
+Hunk at stable 0.25.0 and the UX/UI kit at 3.1.1. The 12 refreshed npm
+locks were checked against 514 unique registry URL/integrity tuples. The
+owner nixpkgs is `81aaf405385a4a2b475fa9983647adf5e057f87b`.
+[REA 7.0.0](docs/rea.md) retains the scoped Ghidra 12.2/JDK25 bundle.
+[Taste, Cook, and Apple Design](docs/visual-skills.md) stay explicit-only;
+the new Emil source changes the package revision but not the installed skill
+or reference text. No publication or activation is implied by these checks.
 
 The coding-agent root is `lib/pi/node_modules/@earendil-works/pi-coding-agent`;
 its shared peers are hoisted in `lib/pi/node_modules`. Native `remote-pi` links
@@ -97,7 +99,7 @@ The core package exports reviewed `openaiCodexContextWindows` metadata for
 patch the core/provider or change default limits for other consumers.
 [Audited models, retirement caveats and native regression](docs/openai-context.md).
 The 2026-11-19 review adds GPT6.2 Astra/Sol at1,050,000 with150k compaction reserve;
-Pi 1.7.0 bundles both IDs, and newer cache overlays are tested separately. No
+Pi 1.8.0 bundles both IDs, and newer cache overlays are tested separately. No
 provider/model choice, authentication or live account entitlement is changed.
 Run `nix build .#checks.x86_64-linux.openai-context --no-link`; this is offline
 metadata/SDK/native-child acceptance, not authenticated 1M backend acceptance.

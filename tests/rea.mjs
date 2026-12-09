@@ -1,6 +1,6 @@
 // Installed, offline package gate. Run only in a private filesystem/network sandbox.
 import assert from "node:assert/strict";
-import { readFileSync, mkdirSync, mkdtempSync, readdirSync, lstatSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, mkdtempSync, readdirSync, lstatSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -73,9 +73,10 @@ const transcript = await withStdioMcp(`${pkg}/bin/rea`, ["mcp"], async (request,
   assert.equal(initialized.serverInfo.version, manifest.version);
   const listed = await request("tools/list", {});
   assert.deepEqual(listed.tools.map(t => t.name).sort(), catalog.tools.map(t => t.name).sort());
-  assert.equal(listed.tools.length, 263);
+  assert.equal(listed.tools.length, 274);
+  assert.equal(catalog.prompts.length, 6);
   const actual = new Map(listed.tools.map(t => [t.name, t]));
-  // REA 6.10 defaults to the off presentation profile. It intentionally
+  // REA defaults to the off presentation profile. It intentionally
   // omits outputSchema on the wire but retains exact inputs and metadata.
   for (const { outputSchema, ...tool } of catalog.tools) {
     assert.deepEqual(actual.get(tool.name), tool, tool.name);
@@ -118,7 +119,13 @@ delete process.env.REA_MCP_OUTPUT_SCHEMA_PROFILE;
 mkdirSync("synthetic-app", { recursive: true });
 writeFileSync("synthetic-app/package.json", JSON.stringify({ name: "synthetic-rea-fixture", version: "1.0.0", main: "index.js" }));
 writeFileSync("synthetic-app/index.js", 'export function fixtureAdd(a, b) { return a + b; }\n');
-const inspection = run("analyze-javascript-application", `${process.cwd()}/synthetic-app`, "--json");
+// REA 7 can persist large CLI results by default. Keep private disk retention opt-in.
+process.env.XDG_CACHE_HOME = mkdtempSync(join(process.cwd(), "rea-cache-"));
+const args = ["analyze-javascript-application", `${process.cwd()}/synthetic-app`];
+const summary = JSON.parse(run(...args, "--json"));
+assert.equal(summary.delivery.retained, "not-retained");
+assert.equal(existsSync(join(process.env.XDG_CACHE_HOME, "rea/evidence")), false);
+const inspection = run(...args, "--detail", "complete", "--json");
 assert.match(inspection, /fixtureAdd|index.js/);
 writeFileSync("rea-mcp-transcript.json", JSON.stringify(transcript, null, 2));
-console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 263-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);
+console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 274-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);

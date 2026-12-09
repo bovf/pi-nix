@@ -2,20 +2,20 @@
 
 ## Stable authority and package sources
 
-REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 6.10.1**.
-On 2026-11-25, npm and GitHub agree on stable `rea-agents-6.10.1`, release commit
-`8bb01b514ac766c0c3ecc8f362bd38186eaec9c2` (published 2026-11-20).
+REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 7.0.0**.
+On 2026-12-09, npm and GitHub agree on stable `rea-agents-7.0.0`, release commit
+`fc6867c5145d81031fe7637a56b75e4b720f20c9` (published 2026-11-30).
 The compiled npm archive is the build source, not repository main or an
 unverified similarly named project:
 
-- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-6.10.1.tgz`
-- SHA512: `3AWrfFEXppvC98FWhZR2Tzulnqs5xJQrSKmAub6+QME/I58Pr3h8pHqqwM30z2DvlnIx/8Hsu8woMngfi4SNyg==`
-- Refreshed Nix dependency cache: `sha256-pJeRjjoCqQPLdDrEM3MDz6uInluFG7Hv4YQLF0p+9fI=`
+- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz`
+- SHA512: `aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==`
+- Refreshed Nix dependency cache: `sha256-mHtQtjGyTT3IubAvNRjwrxfkPn3dJrI+YLXEciF2db8=`
 - Managed lock: `pkgs/rea/package-lock.json`; normalization shared with updater:
   `pkgs/rea/package-filter.jq`.
 
 Main's package metadata is not stable release authority; dependency constraints
-come from this release's manifest. The fresh managed lock retains 145 dependency
+come from this release's manifest. The fresh managed lock retains 160 dependency
 entries, including optional PTY platform packages, and excludes optional Frida and
 development dependencies. The upstream archive bundles node_modules; the updater/build
 remove that vendor tree and bundling declarations before fresh integrity-locked
@@ -42,7 +42,7 @@ server is selected. Skill plus references:
 
 | Bundled/discovered backend | Selected version | Purpose |
 | --- | --- | --- |
-| Ghidra (REA-only pin) | 12.2 | Matches REA 6.10.1's verified native static bridge |
+| Ghidra (REA-only pin) | 12.2 | Matches the verified REA 7.0.0 native static bridge |
 | OpenJDK | 25 | Full JDK required by Ghidra 12.2 |
 | Rizin | 0.9.1 | Explicit one-shot native static commands |
 | GNU binutils | 2.46 | objdump static inspection |
@@ -52,8 +52,8 @@ server is selected. Skill plus references:
 The wrapper prefixes these tool paths (plus Bash), and sets defaults for
 `GHIDRA_INSTALL_DIR`, `JAVA_HOME`, and `REA_ANALYSIS_PROVIDER=ghidra`. Explicit
 caller environment selections remain possible; unapproved overrides are not a
-validated backend configuration. REA 6.10.1 requires Ghidra ≥12.2 within 12.x;
-Ghidra 12.2 requires a full JDK 25. The REA-only recipe now selects that pair,
+validated backend configuration. REA 7.0.0's native fixture passes with the
+existing Ghidra 12.2 and full JDK 25. The REA-only recipe now selects that pair,
 without changing the host JDK or Ghidra package. The exact stable tag/archive/digest is
 recorded in [`ghidra.json`](../overlays/rea/ghidra.json). Its raw SHA256 matches
 the official GitHub asset metadata and the archive is hash-checked by Nix.
@@ -73,9 +73,11 @@ Built-in static JavaScript/Electron, .NET and artifact-format parsers need no
 proprietary engine. Optional Frida, Android engines/devices/resources, firmware
 extraction engines, browser, packet/signal capture backends, and
 pwntools/pwndbg/GDB are intentionally **not** installed. Hopper, IDA, Kuna, JEB
-and their installers/licenses are not acquired. All 263 tool definitions and six
-prompts remain advertised, including tools needing those unavailable backends.
-The eight new catalog entries are not used by our tests and grant no new access.
+and their installers/licenses are not acquired. All 274 tool definitions and six
+prompts are advertised, including tools needing those unavailable backends.
+The 11 added entries cover static artifact inspection, optional YARA matching
+and editing analysis-project types; listing them does not authorize their use
+or install an additional backend.
 New build-computer/catalog entries do not install agentenv/Docker or authorize
 model endpoints, captures, downloads, execution or credentials. For all entries,
 use actual tool availability/errors, not catalog size, to judge support.
@@ -91,6 +93,11 @@ Its install script is not installed. The skill carries a prominent distribution
 note overriding upstream package-runner/setup advice. Package/registration/skill
 ownership is declarative Nix/Home Manager policy, never a global npm installer.
 The wrapper sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`; no browser is supplied.
+REA 7 can return a summary above its delivery budget, or complete inline data
+with `--detail complete`. Upstream can now save over-budget CLI evidence to disk;
+the Nix wrapper defaults `REA_CLI_RETAINED_EVIDENCE_BYTES=0` so this storage is
+opt-in. An installed fixture checks summary delivery without an evidence cache.
+This does not disable explicit operator-selected output or temporary analysis projects.
 
 REA's Ghidra launcher creates private session project, HOME, temp, XDG cache/
 config/data roots, JVM `user.home`/`java.io.tmpdir` and optional extension
@@ -113,7 +120,7 @@ reject unsupported-platform opt-ins without forcing this package when disabled.
 `nix build .#checks.x86_64-linux.rea --no-link` is the package itself, with
 mandatory installed checks. `tests/rea.mjs` checks startup/help/version, exact
 Node bound, Ghidra-scoped read-only health, refused mutation/installer commands,
-real native PTY import and absent Frida, exact 263-tool stdio inventory/input
+real native PTY import and absent Frida, exact 274-tool stdio inventory/input
 schemas, six prompts, read-only settings, and synthetic JS inspection. Upstream
 defaults to no advertised output schemas; the separate compact profile serves
 bounded projections. The read-only settings call must emit only its documented
@@ -150,6 +157,6 @@ license grants no proprietary engine entitlement and does not relicense tools.
 
 Current bounded acceptance is x86_64 Linux synthetic/static only. It is not
 live-process, network/browser, capture/device, credentials, proprietary-engine,
-all-format, all255-tool, interactive or non-native-platform acceptance. Global
+all-format, full-catalog execution, interactive or non-native-platform acceptance. Global
 doctor may correctly report unhealthy because optional engines/client
 registrations are absent; the selected Ghidra scope is checked independently.

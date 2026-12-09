@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `pkgs.piPackages.taste-skill` | `/skill:design-taste-frontend` | [Taste Skill v2.5.1](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.5.1), `f6b76575f949707b4e3c37cd86cb44b0b98643e8` |
 | `pkgs.piPackages.cook` | `/skill:cook` | [Cook](https://github.com/Leonxlnx/cook/tree/b23cac6fd9439dfddcab61b14808e7bf72549b46), reviewed untagged commit `b23cac6fd9439dfddcab61b14808e7bf72549b46` |
-| `pkgs.piPackages.apple-design` | `/skill:apple-design` | [Emil Kowalski's Apple Design](https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/skills/apple-design/SKILL.md), `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` |
+| `pkgs.piPackages.apple-design` | `/skill:apple-design` | [Emil Kowalski's Apple Design](https://github.com/emilkowalski/skills/blob/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/apple-design/SKILL.md), `fba220cc17cf5699e925e6b7eac006c36eed0d00` |
 
 Select these entries using the existing `badwater.ai.pi.packages` list. The
 outputs are `pi-taste-skill`, `pi-cook`, and `pi-apple-design` on x86_64 Linux,
@@ -49,7 +49,7 @@ application, API account, optional companion skill or runtime installer is inclu
 
 The `emilkowalski-skills` source follows upstream `main` through an exact
 locked commit/hash. The package selects only Apple Design plus its
-[Animation Performance reference](https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/skills/animation-performance/SKILL.md)
+[Animation Performance reference](https://github.com/emilkowalski/skills/blob/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/animation-performance/SKILL.md)
 from the same tree. The reference lives under `references/`; it does not add a
 second Pi command. This is Emil's web interpretation of Apple design, not an
 official Apple package, and installs neither fonts nor animation libraries.

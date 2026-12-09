@@ -13,16 +13,19 @@ const target = `${process.cwd()}/synthetic-elf`;
 const digest = () => createHash("sha256").update(readFileSync(target)).digest("hex");
 const before = digest();
 for (const [name, args, pattern] of [
-  ["objdump", ["inspect-with-objdump", target, "file_headers"], /elf64-x86-64/],
+  ["objdump", ["inspect-with-objdump", target, "file_headers", "--detail", "complete"], /elf64-x86-64/],
   ["rizin", ["execute-rizin-command", target, "iI"], /ELF64/],
 ]) {
   const result = run(...args);
-  assert.equal(result.raw_result.exit_code, 0);
-  assert.equal(result.raw_result.stderr, "");
-  assert.equal(result.raw_result.artifact_changed, false);
-  assert.equal(result.subject.identity.sha256, before, `${name}: ${JSON.stringify(result.subject)}`);
-  assert.match(result.raw_result.stdout, pattern);
   writeFileSync(`rea-${name}.json`, JSON.stringify(result, null, 2));
+  const observed = result.normalized_result;
+  assert.equal(observed.completion_status, "complete");
+  assert.equal(observed.exit_code, 0);
+  assert.equal(observed.stderr, "");
+  assert.equal(observed.artifact_changed, false);
+  assert.equal(observed.artifact_sha256_after, before);
+  assert.equal(result.subject.identity.sha256, before, `${name}: ${JSON.stringify(result.subject)}`);
+  assert.match(observed.stdout, pattern);
 }
 const ghidra = run("analyze", target, "--provider", "ghidra");
 assert.equal(ghidra.subject.identity.format, "elf");
