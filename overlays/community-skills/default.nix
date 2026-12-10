@@ -53,6 +53,7 @@
       chmod -R u+w "$out/skills"
       python ${../../pkgs/community-skills/port.py} "$out" ${lib.escapeShellArg name} ${lib.escapeShellArgs names}
     '';
+  charlesSelection = ../../pkgs/community-skills/charles-skills.json;
   copySkills = name: names: lib.concatMapStringsSep "\n" (s: ''cp -R ${source name}/skills/${s} "$out/skills/"'') names + "\n";
   anti = ["antislop" "antislop-code" "antislop-copywriting" "antislop-human" "antislop-layoutmobile" "antislop-pixel" "antislop-ui"];
   human = ["build-iterated-agentic-loop" "design-control-loop" "improve-claude-md" "narrow-react-prop-types" "rpi" "show-me" "visual-pr"];
@@ -100,6 +101,25 @@
   '';
 in
   {
+    pi-charles-skills =
+      prev.runCommand "pi-charles-skills-${pins.charles-skills.version}" {
+        pname = "pi-charles-skills";
+        inherit (pins.charles-skills) version;
+        nativeBuildInputs = [python];
+        allowedReferences = [];
+        passthru = {
+          sourceRev = pins.charles-skills.rev;
+          skillNames = map baseNameOf (builtins.fromJSON (builtins.readFile charlesSelection));
+        };
+        meta = {
+          description = "Explicit Charles design, editing and review skills for Pi";
+          homepage = "https://github.com/lemonface0309/charles-skills";
+          license = with lib.licenses; [mit cc-by-40 asl20 ofl];
+          platforms = lib.platforms.unix;
+        };
+      } ''
+        python ${../../pkgs/community-skills/prepare-charles.py} ${source "charles-skills"} ${charlesSelection} "$out"
+      '';
     pi-i-have-adhd = pkg {
       name = "i-have-adhd";
       install =

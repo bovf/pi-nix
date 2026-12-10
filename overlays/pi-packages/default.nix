@@ -137,7 +137,7 @@ in {
       inherit name;
       package = final.${name};
     })
-    // prev.lib.genAttrs (["i-have-adhd" "spec-kit" "unslop-anything" "anti-slop" "humanlayer-skills"]
+    // prev.lib.genAttrs (["i-have-adhd" "spec-kit" "unslop-anything" "anti-slop" "humanlayer-skills" "charles-skills"]
       ++ prev.lib.optionals (prev.stdenv.hostPlatform.system == "x86_64-linux") ["raea" "pixelcore" "sculta"])
     (name: {
       inherit name;

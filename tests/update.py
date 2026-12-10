@@ -21,7 +21,8 @@ def shell_section(start, end):
 
 # The private release binaries are never added to all-platform base packages.
 community = json.loads((ROOT / "pkgs/community-skills/pins.json").read_text())
-assert len(community) == 8 and community["sculta"]["ref"] == "pinned"
+assert len(community) == 9
+assert all(community[name]["ref"] == "pinned" for name in ("sculta", "charles-skills"))
 assert all(re.fullmatch(r"[a-f0-9]{40}", p["rev"]) and p["hash"].startswith("sha256-") for p in community.values())
 assert community["raea"]["binaryHash"].startswith("sha256-") and 'python3 ${./update-community.py}' in updater
 assert '.#checks.${system}.community-skills' in updater

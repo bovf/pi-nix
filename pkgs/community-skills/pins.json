@@ -6,6 +6,13 @@
     "rev": "aff9f88931fd0b168d4d350e6a94c17cd9682c7e",
     "version": "4.1.0"
   },
+  "charles-skills": {
+    "hash": "sha256-Uz2fpV9cCHv/OyDUawEe2svS7ZQqnO09/jzBcNhyVgI=",
+    "ref": "pinned",
+    "repo": "lemonface0309/charles-skills",
+    "rev": "82892d82d77269924b7d24d8db0ed327d7e2f4ff",
+    "version": "0-unstable-82892d82d772"
+  },
   "humanlayer-skills": {
     "hash": "sha256-ZuDObFjOFAahsvrxqDbL9FHrMVWx6Lnh5dttdsW+czo=",
     "ref": "HEAD",

@@ -25,8 +25,8 @@ def update(name, pin):
     assert re.fullmatch(r"[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+", repo)
     base = "https://github.com/"+repo
     if ref == "pinned":
-        # Sculta's CLI and skill were renamed after v0.4.6. A new rev/Cargo hash needs explicit review.
-        assert name == "sculta"
+        # Sculta's rename and the Charles skill/asset selection need explicit release review.
+        assert name in {"sculta", "charles-skills"}
         return pin
     if ref == "HEAD":
         assert name == "humanlayer-skills"
@@ -61,4 +61,4 @@ if __name__ == "__main__":
     if new!=old:
         if args.check: raise SystemExit("Community package updates available; pins not changed")
         tmp=args.pins.with_suffix(".json.new");tmp.write_text(json.dumps(new,indent=2,sort_keys=True)+"\n");tmp.replace(args.pins)
-    print("Checked eight community package channels; Sculta stays at its explicit rename pin.")
+    print("Checked nine community package channels; Sculta and Charles stay at their reviewed pins.")

@@ -289,7 +289,7 @@
         update_ux_ui_skills
         python3 ${./update-community.py} pkgs/community-skills/pins.json
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#pi-open-tui .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-craft-mcp .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills .#checks.${system}.pi-open-tui .#checks.${system}.community-skills .#checks.${system}.rpiv-components .#checks.${system}.pi-agy-tether --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#pi-open-tui .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-craft-mcp .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills .#checks.${system}.pi-open-tui .#checks.${system}.community-skills .#checks.${system}.rpiv-components .#checks.${system}.pi-agy-tether .#checks.${system}.charles-skills --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

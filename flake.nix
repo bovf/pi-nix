@@ -102,7 +102,7 @@
     in
       {
         inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi pi-open-tui pi-agy-tether ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
-        inherit (pkgs) pi-taste-skill pi-cook pi-apple-design pi-i-have-adhd pi-spec-kit pi-unslop-anything pi-anti-slop pi-humanlayer-skills;
+        inherit (pkgs) pi-taste-skill pi-cook pi-apple-design pi-i-have-adhd pi-spec-kit pi-unslop-anything pi-anti-slop pi-humanlayer-skills pi-charles-skills;
         inherit (pkgs) rpiv-btw rpiv-ask-user-question rpiv-skill-changelog rpiv-skill-create-handoff;
         badwater-gitlab = pkgs.badwater-gitlab;
         hunk-review = pkgs.piPackages.hunk-review.package;
@@ -136,6 +136,13 @@
           timeout 75 node ${./tests/rpiv-components.mjs} ${core} ${with self.packages.${system}; pkgs.lib.concatStringsSep " " (map toString [rpiv-todo pi-btw rpiv-btw rpiv-ask-user-question rpiv-skill-changelog rpiv-skill-create-handoff])}
           mkdir "$TMPDIR/tui"
           (cd "$TMPDIR/tui" && HOME="$PWD" TERM=xterm-256color timeout 60 ${pkgs.python3}/bin/python3 ${./tests/pi-open-tui.py} ${core} ${self.packages.${system}.pi-open-tui} ${self.packages.${system}.rpiv-todo} ${self.packages.${system}.pi-btw})
+          touch "$out"
+        '';
+        charles-skills = pkgs.runCommand "pi-charles-skills-discovery" {nativeBuildInputs = [core.nodejs];} ''
+          export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/config" PI_OFFLINE=1
+          mkdir -p "$HOME" "$TMPDIR/work"
+          cd "$TMPDIR/work"
+          node ${./tests/charles-skills.mjs} ${core} ${self.packages.${system}.pi-charles-skills} ${./pkgs/community-skills/charles-skills.json}
           touch "$out"
         '';
         community-skills = import ./tests/community-skills.nix {
