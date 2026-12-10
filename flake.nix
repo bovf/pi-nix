@@ -101,7 +101,7 @@
       };
     in
       {
-        inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi pi-open-tui ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
+        inherit (pkgs) pi-vim pi-search pi-search-mcp rpiv-todo pi-archimedes pi-subagents remote-pi pi-open-tui pi-agy-tether ponytail pi-wait-what pi-lsp pi-chrome-devtools pi-btw pi-goal pi-coding-agent;
         inherit (pkgs) pi-taste-skill pi-cook pi-apple-design pi-i-have-adhd pi-spec-kit pi-unslop-anything pi-anti-slop pi-humanlayer-skills;
         inherit (pkgs) rpiv-btw rpiv-ask-user-question rpiv-skill-changelog rpiv-skill-create-handoff;
         badwater-gitlab = pkgs.badwater-gitlab;
@@ -121,6 +121,15 @@
       core = self.packages.${system}.pi-coding-agent;
     in
       {
+        pi-agy-tether = pkgs.runCommand "pi-agy-tether-passive-load" {nativeBuildInputs = [core.nodejs];} ''
+          export PI_OFFLINE=1
+          for mode in missing ready; do
+            export HOME="$TMPDIR/$mode" XDG_CONFIG_HOME="$TMPDIR/$mode/config"
+            mkdir -p "$HOME"
+            (cd "$HOME" && node ${./tests/pi-agy-tether.mjs} ${core} ${self.packages.${system}.pi-agy-tether} "$mode")
+          done
+          touch "$out"
+        '';
         rpiv-components = pkgs.runCommand "rpiv-components-tests" {nativeBuildInputs = [core.nodejs pkgs.git pkgs.coreutils];} ''
           export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/config" PI_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1
           mkdir -p "$HOME"; cd "$HOME"

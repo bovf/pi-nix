@@ -277,6 +277,7 @@
         update_pi_package "pi-subagents" "pi-subagents" "pkgs/pi-subagents"
         update_pi_package "remote-pi" "remote-pi" "pkgs/remote-pi" "$(cat pkgs/remote-pi/host-peers.jq) | del(.devDependencies)"
         update_pi_package "pi-open-tui" "pi-open-tui" "pkgs/pi-open-tui" 'del(.devDependencies, .peerDependencies)'
+        update_pi_package "pi-agy-tether" "pi-agy-tether" "pkgs/pi-agy-tether" 'del(.devDependencies, .peerDependencies)'
         update_pi_package "pi-wait-what" "@narumitw/pi-wait-what" "pkgs/pi-wait-what" "del(.devDependencies, .peerDependencies)"
         update_pi_package "pi-lsp" "@narumitw/pi-lsp" "pkgs/pi-lsp" "del(.devDependencies, .peerDependencies)"
         update_pi_package "pi-chrome-devtools" "@narumitw/pi-chrome-devtools" "pkgs/pi-chrome-devtools" "del(.devDependencies, .peerDependencies)"
@@ -288,7 +289,7 @@
         update_ux_ui_skills
         python3 ${./update-community.py} pkgs/community-skills/pins.json
 
-        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#pi-open-tui .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-craft-mcp .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills .#checks.${system}.pi-open-tui .#checks.${system}.community-skills .#checks.${system}.rpiv-components --out-link "$build_roots/packages"
+        nix build .#pi-coding-agent .#pi-vim .#pi-search .#pi-search-mcp .#hunk-review .#rpiv-todo .#pi-archimedes .#pi-subagents .#remote-pi .#pi-open-tui .#ponytail .#pi-wait-what .#pi-lsp .#pi-chrome-devtools .#pi-btw .#pi-goal .#rea .#badwater-craft-mcp .#badwater-gitlab .#badwater-screenshot .#ux-ui-agent-skills .#pi-taste-skill .#pi-cook .#pi-apple-design .#checks.${system}.visual-skills .#checks.${system}.pi-open-tui .#checks.${system}.community-skills .#checks.${system}.rpiv-components .#checks.${system}.pi-agy-tether --out-link "$build_roots/packages"
         nix run .#fmt
       '';
     };

@@ -35,6 +35,7 @@ packages.${system}.pi-archimedes
 packages.${system}.pi-subagents
 packages.${system}.remote-pi
 packages.${system}.pi-open-tui
+packages.${system}.pi-agy-tether
 packages.${system}.ponytail
 packages.${system}.pi-wait-what
 packages.${system}.pi-lsp
@@ -120,6 +121,7 @@ pkgs.piPackages.pi-archimedes
 pkgs.piPackages.pi-subagents
 pkgs.piPackages.remote-pi
 pkgs.piPackages.pi-open-tui
+pkgs.piPackages.pi-agy-tether
 pkgs.piPackages.ponytail
 pkgs.piPackages.pi-wait-what
 pkgs.piPackages.pi-lsp
@@ -163,6 +165,14 @@ publishes nothing automatically. [Modes, privacy and tests](docs/screenshot.md).
 GLab CLI. It adds no startup extension or MCP proxy; Home Manager owns a disabled
 native HTTP MCP entry and the human authorizes each machine separately.
 [Package and offline checks](docs/gitlab.md).
+
+## Antigravity tether
+
+`pkgs.piPackages.pi-agy-tether` is the MIT extension at npm **0.1.8**, whose published files match Git `52b0046824b2b7e0d3242677973096b0838257ab`. The checked-in production lock keeps eight npm packages and no duplicate Pi peers or install hooks. The official `agy` executable is separate; adding the extension does not install it or select a model.
+
+The Nix patch skips all startup ACP probing and login discovery. `/agy-doctor` reports local CLI availability; the provider is listed only with a CLI available, using cached/text-only fallback metadata until explicit use. The sign-in link is plain text. The package keeps system instructions in their original role and doesn't work around upstream refusals. The upstream tether documents uncertainty under the vendor's terms; a package build does not verify account access, usage limits, or supported use of the provider. No native image/search opt-in is declared here.
+
+`nix build --no-link .#checks.x86_64-linux.pi-agy-tether` tests installed Pi loading with a missing and a fake CLI, unchanged prompt roles, and no startup process or account access. The regular updater checks new npm artifacts and requires the patch and this gate to continue working.
 
 ## Open TUI and retired packages
 

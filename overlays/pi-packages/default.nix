@@ -98,6 +98,11 @@ in {
         package = final.pi-open-tui;
       };
 
+      pi-agy-tether = {
+        name = "pi-agy-tether";
+        package = final.pi-agy-tether;
+      };
+
       ponytail = {
         name = "ponytail";
         package = final.ponytail;
@@ -334,6 +339,40 @@ in {
       homepage = "https://pi.dev/packages/@juicesharp/rpiv-todo";
       license = prev.lib.licenses.mit;
       platforms = prev.lib.platforms.unix;
+    };
+  };
+
+  pi-agy-tether = prev.buildNpmPackage rec {
+    pname = "pi-agy-tether";
+    version = "0.1.8";
+    src = prev.fetchurl {
+      url = "https://registry.npmjs.org/pi-agy-tether/-/pi-agy-tether-${version}.tgz";
+      hash = "sha512-m56V0kSru57De4g7MihOpnIPCDrJ+NGH2FDbsNclNXIM+7hs5n0PHf/RTAiVrc9SMASWOEv/aGV/CbWTj6wAmA==";
+    };
+    npmDepsHash = "sha256-3oiHTHkt4Ks/lmT8YF9/NUj7Rq0mryaCSpKE9fbrgf8=";
+    nodejs = final.pi-coding-agent.nodejs;
+    sourceRoot = "package";
+    dontNpmBuild = true;
+    npmFlags = ["--legacy-peer-deps" "--omit=dev" "--ignore-scripts"];
+    npmInstallFlags = npmFlags;
+    npm_config_legacy_peer_deps = "true";
+    patches = [../../pkgs/pi-agy-tether/passive-start.patch];
+    postPatch = ''
+      mv package.json package.json.upstream
+      ${prev.jq}/bin/jq 'del(.devDependencies, .peerDependencies)' package.json.upstream > package.json
+      cp ${../../pkgs/pi-agy-tether/package-lock.json} package-lock.json
+    '';
+    installPhase = ''
+      runHook preInstall
+      install -Dm644 package.json.upstream "$out/package.json"
+      cp -r index.ts src node_modules README.md SOURCE.md CHANGELOG.md docs LICENSE "$out/"
+      runHook postInstall
+    '';
+    meta = {
+      description = "Pi tether for a separately installed official Antigravity CLI";
+      homepage = "https://github.com/kyraneth/pi-agy-tether";
+      license = prev.lib.licenses.mit;
+      platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
     };
   };
 
