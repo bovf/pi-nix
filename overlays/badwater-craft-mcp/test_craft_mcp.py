@@ -1,4 +1,4 @@
-"""Accept only complete healthy LightCraft load reports, not warnings or repairs."""
+"""Check the Craft launcher’s roots, namespace and narrow startup log policy."""
 import json
 import subprocess
 import sys
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from craft_mcp import light_report_pattern, scoped_command
+from craft_mcp import Policy, light_report_pattern, scoped_command, wordcraft_read_root
 
 assert len(sys.argv) == 2, 'Provide the actual managed Craft defaults JSON'
 DEFAULTS = json.loads(Path(sys.argv.pop()).read_text())
@@ -17,10 +17,11 @@ class LightReport(unittest.TestCase):
         self.root = Path('/private/native/lightcraft')
         self.pattern = light_report_pattern(self.root)
         self.old = f'lightcraft-cli mcp: opened library {self.root / "library"} (LoadReport {{ snapshot_seq: 0, replayed: 0, stale: 0, failed: 0, torn_bytes: 0, torn_fragments: 0, damaged: None, created: true, upgraded_from: None }})\n'
-        self.current = self.old.replace('upgraded_from: None', 'upgraded_from: None, repaired: []')
+        self.previous = self.old.replace('upgraded_from: None', 'upgraded_from: None, repaired: []')
+        self.current = self.previous.replace('repaired: []', 'repaired: [], kept: [], kept_files: true')
 
     def test_old_and_current_healthy_shapes(self):
-        for line in [self.old, self.current, self.current.replace('created: true', 'created: false').replace('snapshot_seq: 0', 'snapshot_seq: 42')]:
+        for line in [self.old, self.previous, self.current, self.current.replace('created: true', 'created: false').replace('snapshot_seq: 0', 'snapshot_seq: 42')]:
             with self.subTest(line=line): self.assertIsNotNone(self.pattern.fullmatch(line))
 
     def test_damage_repair_unknown_and_wrong_root_stay_diagnostic(self):
@@ -29,6 +30,7 @@ class LightReport(unittest.TestCase):
             ('torn_bytes: 0', 'torn_bytes: 1'), ('torn_fragments: 0', 'torn_fragments: 1'),
             ('damaged: None', 'damaged: Some(error)'), ('upgraded_from: None', 'upgraded_from: Some(1)'),
             ('repaired: []', 'repaired: [repair]'), ('repaired: []', 'repaired: [], unknown: 0'),
+            ('kept: []', 'kept: [file]'), ('kept_files: true', 'kept_files: false'),
             (str(self.root), '/other/native/lightcraft'),
         ]
         for old, new in mutations:
@@ -48,6 +50,17 @@ class Namespace(unittest.TestCase):
         (self.raw / 'immutable').write_text('raw')
         (self.derived / 'sibling').write_text('private sibling')
         self.config = {**DEFAULTS, 'readRoots': [str(self.raw)], 'writeRoot': str(self.derived)}
+
+    def test_wordcraft_selects_one_exact_read_root(self):
+        root = self.derived / 'wordcraft'
+        self.assertEqual(wordcraft_read_root(Policy(self.config), root), self.raw)
+        self.assertEqual(wordcraft_read_root(Policy({**self.config, 'readRoots': []}), root), root)
+        other = self.raw.parent / 'other'
+        other.mkdir()
+        with self.assertRaisesRegex(ValueError, 'at most one'):
+            wordcraft_read_root(Policy({**self.config, 'readRoots': [str(self.raw), str(other)]}), root)
+        with self.assertRaisesRegex(ValueError, 'existing directory'):
+            wordcraft_read_root(Policy({**self.config, 'readRoots': [str(other / 'missing')]}), root)
 
     def test_readable_memory_without_expanding_filesystem_or_child_privileges(self):
         probe = '''import os

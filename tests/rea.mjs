@@ -73,7 +73,7 @@ const transcript = await withStdioMcp(`${pkg}/bin/rea`, ["mcp"], async (request,
   assert.equal(initialized.serverInfo.version, manifest.version);
   const listed = await request("tools/list", {});
   assert.deepEqual(listed.tools.map(t => t.name).sort(), catalog.tools.map(t => t.name).sort());
-  assert.equal(listed.tools.length, 274);
+  assert.equal(listed.tools.length, 285);
   assert.equal(catalog.prompts.length, 6);
   const actual = new Map(listed.tools.map(t => [t.name, t]));
   // REA defaults to the off presentation profile. It intentionally
@@ -128,4 +128,4 @@ assert.equal(existsSync(join(process.env.XDG_CACHE_HOME, "rea/evidence")), false
 const inspection = run(...args, "--detail", "complete", "--json");
 assert.match(inspection, /fixtureAdd|index.js/);
 writeFileSync("rea-mcp-transcript.json", JSON.stringify(transcript, null, 2));
-console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 274-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);
+console.log(`PASS: REA ${manifest.version}; 40 registration refusals with unchanged fixture files/metadata; exact 285-tool MCP catalog/schemas and 6 prompts, settings, CLI/Ghidra health, real PTY import, synthetic static JS; no live targets`);

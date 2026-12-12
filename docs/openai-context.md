@@ -5,11 +5,11 @@
 It is packaging metadata, not a changed core catalog or custom provider.
 `badwater-ai` consumes it only when `badwater.ai.pi.openai.maxContext = true`.
 
-Original limit-source audit: 2026-10-13. GPT6.2 Astra/Sol sources and Pi1.5.2
-compatibility are rechecked on 2026-11-19. The reviewed map now has eleven entries:
-ten high-context models plus retired Spark at its unchanged limit.
-The ten official model specification cards used for these reviews declare
-1,050,000 context tokens and 128,000 maximum output tokens:
+Original limit-source audit: 2026-10-13. GPT6.2 Astra/Sol rechecked 2026-11-19;
+GPT-6.3 Astra verified against its official model card on 2026-12-12. The reviewed
+map now has twelve entries: eleven high-context models plus retired Spark at its
+unchanged limit. The eleven official model specification cards declare 1,050,000
+total context (922,000 max input) and 128,000 maximum output tokens:
 
 | Model | Maximum context | Official specification |
 | --- | ---: | --- |
@@ -23,6 +23,7 @@ The ten official model specification cards used for these reviews declare
 | GPT-6.1 Sol | 1,050,000 | [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) |
 | GPT-6.2 Astra | 1,050,000 | [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) |
 | GPT-6.2 Sol | 1,050,000 | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
+| GPT-6.3 Astra | 1,050,000 | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) |
 | GPT-5.3 Codex Spark (retired) | 128,000, unchanged catalog metadata | [Retirement](https://developers.openai.com/codex/models#deprecated-codex-models) |
 
 Spark retired September 14, 2026; its continued presence in Pi's catalog is not

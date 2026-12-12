@@ -19,8 +19,9 @@ const newReviewedIds = ["gpt-6.2-astra", "gpt-6.2-sol"];
 const reviewedSubscriptionIds = [
   "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
   "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", ...newReviewedIds,
+  "gpt-6.3-astra",
 ];
-// Pi1.5 adds Terra; retain its release-owned limits, not the opt-in 1M policy.
+// Retain release-owned defaults for models outside the reviewed 1M map.
 const catalogOnlyLimits = {openai: {"gpt-6.1-terra": 272000}, "openai-codex": {"gpt-6.1-terra": 500000}};
 const activeSubscriptionIds = [...reviewedSubscriptionIds, ...Object.keys(catalogOnlyLimits["openai-codex"])].sort();
 const expectedReviewedModels = {
@@ -36,8 +37,8 @@ for (const provider of providers) {
   assert(fixture.models[provider].every(m => m.provider === provider && m.type === "chat"));
 }
 const childModels = Object.fromEntries(providers.map(provider => [provider, child === "gpt62" ? newReviewedIds : [...expectedReviewedModels[provider], ...Object.keys(catalogOnlyLimits[provider])]]));
-const expectedCounts = { openai: 10, "openai-codex": 9 };
-const expectedChildren = child === "gpt62" ? 4 : 21;
+const expectedCounts = { openai: 11, "openai-codex": 10 };
+const expectedChildren = child === "gpt62" ? 4 : 23;
 assert.deepEqual(Object.keys(limits).sort(), [...absent["openai-codex"], ...reviewedSubscriptionIds].sort());
 const agentDir = join(process.env.HOME, ".pi/agent");
 let networkCalls = 0;
@@ -197,5 +198,5 @@ if (child) {
   for (const provider of providers) for (const id of newReviewedIds) checkModel(runtime.getModel(provider, id));
   runChildren("gpt62");
   assert.equal(networkCalls, 0);
-  console.log(`PASS exact ${catalogIds.length}-ID release subscription catalog and 21 pinned-model children; four refreshed GPT6.2 pairs and four more native children at 1.05M/150k reserve; metadata/Terra/retired IDs held; zero provider calls, no live entitlement claim`);
+  console.log(`PASS exact ${catalogIds.length}-ID release subscription catalog and ${expectedChildren} pinned-model children; four refreshed GPT6.2 pairs and four more native children at 1.05M/150k reserve; metadata/Terra/Astra-6.3/retired IDs held; zero provider calls, no live entitlement claim`);
 }

@@ -7,11 +7,11 @@
     "version": "4.1.0"
   },
   "charles-skills": {
-    "hash": "sha256-Uz2fpV9cCHv/OyDUawEe2svS7ZQqnO09/jzBcNhyVgI=",
+    "hash": "sha256-doLEtTicnguFD0i5pd263/Ho0HY18slqVC33nQK/OP4=",
     "ref": "pinned",
     "repo": "lemonface0309/charles-skills",
-    "rev": "82892d82d77269924b7d24d8db0ed327d7e2f4ff",
-    "version": "0-unstable-82892d82d772"
+    "rev": "3226baf5abe0616f28015cd40689b93e79432478",
+    "version": "0-unstable-3226baf5abe0"
   },
   "humanlayer-skills": {
     "hash": "sha256-ZuDObFjOFAahsvrxqDbL9FHrMVWx6Lnh5dttdsW+czo=",
@@ -35,26 +35,26 @@
     "version": "0.2.0"
   },
   "raea": {
+    "binaryHash": "sha256-QxeYKKDUt8aJvFhB2x3fT6qvkTLF4cVSXBkdoAvXu0Y=",
     "hash": "sha256-mhSVPC/N/Q0TSeXqnM4zPfEy1iVi222TbOutBccuhe4=",
     "ref": "v0.1.17",
     "repo": "shinyobjectz/raea",
     "rev": "c2e6e259d1941dd2d3f18fe44d9e0642bf7ebfd1",
-    "version": "0.1.17",
-    "binaryHash": "sha256-QxeYKKDUt8aJvFhB2x3fT6qvkTLF4cVSXBkdoAvXu0Y="
+    "version": "0.1.17"
   },
   "sculta": {
-    "hash": "sha256-EzuObKYNDIoBCP9i11rmeK2XAmAJUlwbiuTCkPbKz7U=",
+    "hash": "sha256-QdCd1XdgkHczf+O6FGJwPjPmpwibqkYBbesdX3OSPdQ=",
     "ref": "pinned",
     "repo": "wrong-nebula/sculta",
-    "rev": "ef4024e5ae314b951fd5aa147f6e85c9084e0f64",
-    "version": "0.4.6-unstable-ef4024e5"
+    "rev": "739a894047181249f900253cc953dec98a517fd4",
+    "version": "0.4.6-unstable-739a8940"
   },
   "spec-kit": {
-    "hash": "sha256-DhBGjuP65lG1zE8nEJa1yZWOfOv/WM+wvFH00RpHe0k=",
-    "ref": "v1.4.9",
+    "hash": "sha256-J+ayRK6fXtz4M48NmbV3agXqhCGHPuXcWcL9UuIwmEk=",
+    "ref": "v1.5.0",
     "repo": "github/spec-kit",
-    "rev": "37ab63b4bd3040d66dbdabfe212007500bf34b9d",
-    "version": "1.4.9"
+    "rev": "5e688358d1b016b4ea9ff0c06d463e0a526bdecf",
+    "version": "1.5.0"
   },
   "unslop-anything": {
     "hash": "sha256-sNpMufmj/+ibeEBHRZoExIWaq5LAOs7qJST1pb+tB4E=",

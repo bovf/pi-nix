@@ -20,7 +20,13 @@ assert packages, 'provide the Open TUI package'
 agent = Path(os.environ['HOME']) / '.pi/agent'
 agent.mkdir(parents=True, exist_ok=True)
 assert not (agent / 'settings.json').exists(), 'use an empty fixture home'
-(agent / 'settings.json').write_text(json.dumps({'packages': packages, 'enableAnalytics': False, 'enableInstallTelemetry': False}))
+(agent / 'settings.json').write_text(json.dumps({
+    'packages': packages,
+    'enableAnalytics': False,
+    'enableInstallTelemetry': False,
+    # Model a returning user so the first-run animation cannot consume the keys under test.
+    'radiusIntroShown': True,
+}))
 master, slave = pty.openpty()
 buffer = bytearray()
 

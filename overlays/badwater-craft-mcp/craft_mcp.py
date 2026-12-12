@@ -12,7 +12,19 @@ from sandbox import Policy, load_json
 
 
 def light_report_pattern(root):
-    return re.compile(re.escape(f"lightcraft-cli mcp: opened library {root / 'library'} (LoadReport {{ ") + r"snapshot_seq: [0-9]+, replayed: [0-9]+, stale: 0, failed: 0, torn_bytes: 0, torn_fragments: 0, damaged: None, created: (?:true|false), upgraded_from: None(?:, repaired: \[\])? \}\)\n")
+    return re.compile(re.escape(f"lightcraft-cli mcp: opened library {root / 'library'} (LoadReport {{ ") + r"snapshot_seq: [0-9]+, replayed: [0-9]+, stale: 0, failed: 0, torn_bytes: 0, torn_fragments: 0, damaged: None, created: (?:true|false), upgraded_from: None(?:, repaired: \[\](?:, kept: \[\], kept_files: true)?)? \}\)\n")
+
+
+def wordcraft_read_root(policy, root):
+    # WordCraft accepts one native input root, not an encompassing parent.
+    if len(policy.read_roots) > 1:
+        raise ValueError("WordCraft accepts at most one dedicated read root")
+    if not policy.read_roots:
+        return root
+    (read_root,) = policy.read_roots
+    if not read_root.is_dir():
+        raise ValueError("WordCraft read root must be an existing directory")
+    return read_root
 
 
 def scoped_command(config, app, argv, root):
@@ -48,11 +60,16 @@ def main():
         argv += ["--automation-read-root", "/", "--automation-write-root", str(root)]
     if app == "vectorcraft":
         argv += ["--headless"]
+    if app == "wordcraft":
+        wordcraft_read = wordcraft_read_root(policy, root)
+        argv += ["--headless", "--automation-read-root", str(wordcraft_read),
+                 "--automation-write-root", str(root)]
     if app == "lightcraft":
         argv += ["--library", str(root / "library")]
     if app == "figcraft":
         # In addition to Bubblewrap, the headless engine enforces its own file and network policy.
-        figcraft_reads = [str(p) for p in policy.read_roots if p.exists()]
+        # FigCraft requires a read-root flag even when there are no extra grants.
+        figcraft_reads = [str(p) for p in policy.read_roots if p.exists()] or [str(root)]
         for directory in figcraft_reads:
             argv += ["--automation-read-root", directory]
         argv += ["--automation-write-root", str(root)]
@@ -65,10 +82,15 @@ def main():
         "pdfcraft": [b"pdfcraft-cli: MCP server on stdio (protocol 2025-06-18); close stdin to stop\n"],
         "vectorcraft": [(f"vectorcraft-cli: files confined: read /; write {root}\n").encode(), b"vectorcraft-cli: MCP server on stdio (headless)\n"],
     }.get(app, [])
+    if app == "wordcraft":
+        expected = [f"wordcraft-cli: files confined: read root {wordcraft_read}, write root {root}\n".encode()]
+    figcraft_audits = []
     if app == "figcraft":
-        roots = json.dumps({"read": [*figcraft_reads, str(root)], "write": [str(root)]}, ensure_ascii=False, separators=(",", ":"))
-        expected = [b"figcraft MCP server (headless (in-process engine session; no window)) on stdio\n",
-                    f"file access confined to {roots}\n".encode()]
+        roots = {"read": [*figcraft_reads, str(root)], "write": [str(root)]}
+        for report in (roots, {"allowedServers": [], **roots}):
+            scope = json.dumps(report, ensure_ascii=False, separators=(",", ":"))
+            figcraft_audits.append(f"file access confined to {scope}\n".encode())
+        expected = [b"figcraft MCP server (headless (in-process engine session; no window)) on stdio\n"]
     # Retain exact known informational startup lines locally, once only. Never mask warnings/errors.
     process = subprocess.Popen(command, stdin=sys.stdin.buffer, stdout=sys.stdout.buffer, stderr=subprocess.PIPE)
     stderr = process.stderr
@@ -86,9 +108,11 @@ def main():
     with (root / "startup.log").open("ab") as log:
         for line in iter(lambda: stderr.readline(8192), b""):
             normal_load = light_report is not None and light_report.fullmatch(line.decode("utf-8", "replace")) is not None
-            if line in expected or normal_load:
+            if line in expected or line in figcraft_audits or normal_load:
                 if normal_load:
                     light_report = None
+                elif line in figcraft_audits:
+                    figcraft_audits.clear()
                 else:
                     expected.remove(line)
                 log.write(line); log.flush()

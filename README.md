@@ -78,7 +78,7 @@ and rpiv-todo stay at 2.16.0, Subagents at 0.90.0, Remote Pi at 0.7.0,
 Hunk at stable 0.25.0 and the UX/UI kit at 3.1.1. The 12 refreshed npm
 locks were checked against 514 unique registry URL/integrity tuples. The
 owner nixpkgs is `81aaf405385a4a2b475fa9983647adf5e057f87b`.
-[REA 7.0.0](docs/rea.md) retains the scoped Ghidra 12.2/JDK25 bundle.
+[REA 7.1.0](docs/rea.md) retains the scoped Ghidra 12.2/JDK25 bundle.
 [Taste, Cook, and Apple Design](docs/visual-skills.md) stay explicit-only;
 the new Emil source changes the package revision but not the installed skill
 or reference text. No publication or activation is implied by these checks.
@@ -613,4 +613,4 @@ filesystem/network sandbox documented above for manual runtime tests.
 
 ## Standalone Craft MCP
 
-`badwater-craft-mcp` supplies the private namespace launcher for verified native Craft apps. FigCraft runs headless with native automation roots inside the existing Bubblewrap network/filesystem isolation; it never attaches to the desktop or connects to Figma. Consumers must select it explicitly. `tests/craft-native/run.py --paths PATHS.json` exercises confinement and the thirteen supported apps with synthetic input, including a FigCraft project save/export and rejected outside-root access. No Pi video worker, model weights or swarm runtime is required.
+`badwater-craft-mcp` supplies the private namespace launcher for verified native Craft apps. FigCraft runs headless with native automation roots inside the existing Bubblewrap network/filesystem isolation; it never attaches to the desktop or connects to Figma. Consumers must select it explicitly. `tests/craft-native/run.py --paths PATHS.json` exercises confinement and the thirteen supported apps with synthetic input, including a FigCraft project save/export and rejected outside-root access. With no extra read roots, FigCraft uses only its own working directory as both its required native read root and its output directory. The fixture tests both configurations and checks the CLI's confinement audit for the exact paths and an empty server list. WordCraft 0.21 runs explicitly headless with at most one dedicated native read root and its own output directory as the write root. With no separate input root, it reads and writes in its output directory. With a separate input root, its native reader is limited to that root; the launcher never substitutes a broader parent. No Pi video worker, model weights or swarm runtime is required.

@@ -2,15 +2,15 @@
 
 ## Stable authority and package sources
 
-REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 7.0.0**.
-On 2026-12-09, npm and GitHub agree on stable `rea-agents-7.0.0`, release commit
-`fc6867c5145d81031fe7637a56b75e4b720f20c9` (published 2026-11-30).
+REA is [morluto/rea](https://github.com/morluto/rea), npm **rea-agents 7.1.0**.
+The refresh verifies stable `rea-agents-7.1.0` and Git release commit
+`57fb885602b99388366fd3a55d2c0dbf3ac12ac3`.
 The compiled npm archive is the build source, not repository main or an
 unverified similarly named project:
 
-- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz`
-- SHA512: `aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==`
-- Refreshed Nix dependency cache: `sha256-mHtQtjGyTT3IubAvNRjwrxfkPn3dJrI+YLXEciF2db8=`
+- URL: `https://registry.npmjs.org/rea-agents/-/rea-agents-7.1.0.tgz`
+- SHA512: `hUVnKHWF5V2E6S8qFzNsCb80Zy4agVynuv1+4ZzHV0Wt8vVZx2M3OESjrOKORLi5fPYysCnWhAoz4mh+obBkFg==`
+- Refreshed Nix dependency cache: `sha256-Knc3zDzJgMdni70xsHF7YXkhBF5iUdniScX5HFyCSrs=`
 - Managed lock: `pkgs/rea/package-lock.json`; normalization shared with updater:
   `pkgs/rea/package-filter.jq`.
 
@@ -42,7 +42,7 @@ server is selected. Skill plus references:
 
 | Bundled/discovered backend | Selected version | Purpose |
 | --- | --- | --- |
-| Ghidra (REA-only pin) | 12.2 | Matches the verified REA 7.0.0 native static bridge |
+| Ghidra (REA-only pin) | 12.2 | Matches the verified REA 7.1.0 native static bridge |
 | OpenJDK | 25 | Full JDK required by Ghidra 12.2 |
 | Rizin | 0.9.1 | Explicit one-shot native static commands |
 | GNU binutils | 2.46 | objdump static inspection |
@@ -52,7 +52,7 @@ server is selected. Skill plus references:
 The wrapper prefixes these tool paths (plus Bash), and sets defaults for
 `GHIDRA_INSTALL_DIR`, `JAVA_HOME`, and `REA_ANALYSIS_PROVIDER=ghidra`. Explicit
 caller environment selections remain possible; unapproved overrides are not a
-validated backend configuration. REA 7.0.0's native fixture passes with the
+validated backend configuration. REA 7.1.0's native fixture passes with the
 existing Ghidra 12.2 and full JDK 25. The REA-only recipe now selects that pair,
 without changing the host JDK or Ghidra package. The exact stable tag/archive/digest is
 recorded in [`ghidra.json`](../overlays/rea/ghidra.json). Its raw SHA256 matches
@@ -73,11 +73,11 @@ Built-in static JavaScript/Electron, .NET and artifact-format parsers need no
 proprietary engine. Optional Frida, Android engines/devices/resources, firmware
 extraction engines, browser, packet/signal capture backends, and
 pwntools/pwndbg/GDB are intentionally **not** installed. Hopper, IDA, Kuna, JEB
-and their installers/licenses are not acquired. All 274 tool definitions and six
+and their installers/licenses are not acquired. All 285 tool definitions and six
 prompts are advertised, including tools needing those unavailable backends.
-The 11 added entries cover static artifact inspection, optional YARA matching
-and editing analysis-project types; listing them does not authorize their use
-or install an additional backend.
+The 11 new entries include additional artifact, firmware, metadata and
+instruction inspection, plus Windows process sampling. No Windows process
+was sampled, and listing a tool does not authorize it or install another backend.
 New build-computer/catalog entries do not install agentenv/Docker or authorize
 model endpoints, captures, downloads, execution or credentials. For all entries,
 use actual tool availability/errors, not catalog size, to judge support.
@@ -120,7 +120,7 @@ reject unsupported-platform opt-ins without forcing this package when disabled.
 `nix build .#checks.x86_64-linux.rea --no-link` is the package itself, with
 mandatory installed checks. `tests/rea.mjs` checks startup/help/version, exact
 Node bound, Ghidra-scoped read-only health, refused mutation/installer commands,
-real native PTY import and absent Frida, exact 274-tool stdio inventory/input
+real native PTY import and absent Frida, exact 285-tool stdio inventory/input
 schemas, six prompts, read-only settings, and synthetic JS inspection. Upstream
 defaults to no advertised output schemas; the separate compact profile serves
 bounded projections. The read-only settings call must emit only its documented

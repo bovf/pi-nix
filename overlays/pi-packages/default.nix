@@ -180,9 +180,9 @@ in {
 
   pi-btw = mkNarumirunaExtension {
     pname = "pi-btw";
-    version = "0.66.0";
-    hash = "sha512-D9GVr9C87tsleb/CFBuV2mnzj3FcIMt//O8G+pNysLuZ4Kr5MmQcvVCHzvAKqVrhkVZsMZoxx1m5uXxAAl1dkw==";
-    npmDepsHash = "sha256-KgYYMW+iWWYqXVX4iT7Cfo5U83j5PPjtc2jMly1Hnao=";
+    version = "0.67.0";
+    hash = "sha512-XTu9Hk+evjpS3ISJ7+VixNOBjwV8eE80h2AfedmFYyxTcRK7DyNdPswvGk9ub/Hc1X0KHh3EpuMhwsO8NpLb+Q==";
+    npmDepsHash = "sha256-Vfx5PORMU0Q1Wv7JDZG3zKt0KAoxcHxJgvTJ3GJHt20=";
     lockFile = ../../pkgs/pi-btw/package-lock.json;
     description = "Side-question command for Pi";
     forceEmptyCache = true;
@@ -262,7 +262,7 @@ in {
       };
 
       sourceRoot = "package";
-      npmDepsHash = "sha256-kzkeiI7PmxmtmCYL785M5L/mOm5bE4Xelkb9/i8va/4=";
+      npmDepsHash = "sha256-wbkxeB84R24FXm8M6WuTuU6B3pNrXUwxor/3FB8hOZc=";
       dontNpmBuild = true;
       npmFlags = ["--legacy-peer-deps" "--omit=dev"];
       npmInstallFlags = ["--legacy-peer-deps" "--omit=dev"];
@@ -425,7 +425,7 @@ in {
     };
 
     sourceRoot = "package";
-    npmDepsHash = "sha256-ibSGIf7iNqAo9PM5VEBxZRUYtk2aob6Ic1bVDmAytCc=";
+    npmDepsHash = "sha256-8Y7Dv7uFX8saADwuYpffRu5Kb7gXjlBMgebrwjSKWcI=";
     npmDepsFetcherVersion = 2;
     dontNpmBuild = true;
     npmFlags = ["--legacy-peer-deps" "--omit=dev"];

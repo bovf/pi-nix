@@ -7,7 +7,19 @@ def data(result):
  blocks=[c['text'] for c in result['content'] if c['type']=='text']
  try:return json.loads('\n'.join(blocks))
  except ValueError:return '\n'.join(blocks)
-Path('/fixture/raw').mkdir(); Path('/fixture/derived').mkdir(); Path('/fixture/craft.json').write_text(json.dumps({'application':name,'command':P[name]+'/bin/'+name+'-cli','readRoots':['/fixture/raw'],'writeRoot':'/fixture/derived'})); m=MCP([P['badwater-craft-mcp']+'/bin/badwater-craft-mcp','/fixture/craft.json'],'wrapped-'+name);assert m.call('tools/list',{})['tools']
+def start(label, read_roots, write_root):
+ config=Path('/fixture')/(label+'.json')
+ config.write_text(json.dumps({'application':name,'command':P[name]+'/bin/'+name+'-cli',
+                               'readRoots':read_roots,'writeRoot':str(write_root)}))
+ return MCP([P['badwater-craft-mcp']+'/bin/badwater-craft-mcp',str(config)],label)
+def assert_figcraft_scope(root, reads):
+ prefix='file access confined to '
+ audit=(root/'startup.log').read_text().splitlines()
+ scope, = [json.loads(line[len(prefix):]) for line in audit if line.startswith(prefix)]
+ assert scope=={'allowedServers':[], 'read':reads, 'write':[str(root)]}
+Path('/fixture/raw').mkdir(); Path('/fixture/derived').mkdir()
+m=start('wrapped-'+name,['/fixture/raw'],'/fixture/derived')
+assert m.call('tools/list',{})['tools']
 try:
  if name=='cadcraft':
   m.tool('new_drawing',{'metric':True});v=data(m.tool('inspect_drawing',{}));assert v
@@ -53,7 +65,49 @@ try:
  elif name=='vectorcraft':
   m.tool('draw_shape',{'shape':'rectangle','x':10,'y':20,'width':30,'height':40,'fill':'#ff0000'});v=data(m.tool('inspect_document',{}));assert v
  elif name=='wordcraft':
+  raw=Path('/fixture/raw/readable.txt');raw.write_text('Read from the dedicated input')
+  original=raw.read_bytes()
+  m.tool('open_document',{'path':str(raw)})
+  assert 'Read from the dedicated input' in json.dumps(data(m.tool('get_text',{})))
   m.tool('new_document',{'template':'blank'});m.tool('type_text',{'text':'Badwater native words'});v=data(m.tool('get_text',{}));assert 'Badwater native words' in json.dumps(v)
+  dest=Path('/fixture/derived/wordcraft/sample.docx')
+  m.tool('save_document',{'path':str(dest)});assert dest.read_bytes().startswith(b'PK')
+  sibling=dest.parent.parent/'sibling.docx'
+  # The just-saved file is already open in memory. Probe a new file to require disk access.
+  unopened=dest.with_name('unopened.docx');unopened.write_bytes(dest.read_bytes())
+  rejected=m.call('tools/call',{'name':'open_document','arguments':{'path':str(unopened)}})
+  assert rejected.get('isError') and 'outside the read root' in json.dumps(rejected),rejected
+  for forbidden in (sibling,raw.parent/'cannot-write.docx'):
+   rejected=m.call('tools/call',{'name':'save_document','arguments':{'path':str(forbidden)}})
+   assert rejected.get('isError') and 'outside the write root' in json.dumps(rejected)
+   assert not forbidden.exists()
+  assert raw.read_bytes()==original
  else:raise ValueError(name)
- Path('/fixture/result.json').write_text(json.dumps({'application':name,'nativeMcpInitializeListMeaningfulOperation':True,'result':v},indent=2)+'\n');print('PASS',name,'real native MCP operation')
+ Path('/fixture/result.json').write_text(json.dumps({'application':name,'nativeMcpInitializeListMeaningfulOperation':True,'result':v},indent=2)+'\n')
 finally:m.close()
+if name=='figcraft':
+ assert_figcraft_scope(root,['/fixture/raw',str(root)])
+ # Heavy grants no extra input folders. The app folder must still open and save.
+ default_root=Path('/fixture/default-derived/figcraft')
+ default_root.mkdir(parents=True)
+ local=default_root/'local.figcraft'
+ local.write_bytes(source)
+ m=start('wrapped-figcraft-default',[],default_root.parent)
+ try:
+  assert m.call('tools/list',{})['tools']
+  assert data(m.tool('open_file',{'path':str(local)})).get('opened')
+  saved=default_root/'saved.figcraft'
+  m.tool('save_file',{'path':str(saved)})
+  assert saved.is_file()
+  for tool,path in [('open_file',raw),('save_file',sibling)]:
+   rejected=m.call('tools/call',{'name':tool,'arguments':{'path':str(path)}})
+   assert rejected.get('isError') and 'automation path rejected' in json.dumps(rejected),(tool,path)
+ finally:m.close()
+ # FigCraft appends the write root to its audit; both entries refer to the same folder.
+ assert_figcraft_scope(default_root,[str(default_root)] * 2)
+ print('PASS FigCraft with no extra read roots')
+elif name=='wordcraft':
+ root=Path('/fixture/derived/wordcraft')
+ assert (root/'startup.log').read_text().splitlines()==[
+  f'wordcraft-cli: files confined: read root /fixture/raw, write root {root}']
+print('PASS',name,'real native MCP operation')

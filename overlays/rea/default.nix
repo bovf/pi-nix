@@ -28,14 +28,14 @@
 in {
   rea = prev.buildNpmPackage rec {
     pname = "rea";
-    version = "7.0.0";
+    version = "7.1.0";
     src = prev.fetchurl {
       url = "https://registry.npmjs.org/rea-agents/-/rea-agents-${version}.tgz";
-      hash = "sha512-aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==";
+      hash = "sha512-hUVnKHWF5V2E6S8qFzNsCb80Zy4agVynuv1+4ZzHV0Wt8vVZx2M3OESjrOKORLi5fPYysCnWhAoz4mh+obBkFg==";
     };
     nodejs = prev.nodejs_22;
     sourceRoot = "package";
-    npmDepsHash = "sha256-mHtQtjGyTT3IubAvNRjwrxfkPn3dJrI+YLXEciF2db8=";
+    npmDepsHash = "sha256-Knc3zDzJgMdni70xsHF7YXkhBF5iUdniScX5HFyCSrs=";
     dontNpmBuild = true;
     npmFlags = ["--ignore-scripts" "--omit=dev" "--legacy-peer-deps"];
     nativeBuildInputs = [prev.makeWrapper prev.jq prev.autoPatchelfHook];
