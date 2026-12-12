@@ -1,54 +1,26 @@
 # Badwater Screenshot
 
-`badwater-screenshot` is a Linux stdio MCP and explicit Pi skill. It adds no
-startup Pi extension, browser profile attachment, WM setting or credential owner.
-The server starts passively; GUI discovery, capture, focus/clipboard effects,
-model sharing and publication each need operator-approved scope.
+`packages.<system>.badwater-screenshot` is a Linux-only stdio MCP server and explicit-invocation Pi skill (`/skill:badwater-screenshot`). It installs no startup extension, changes no window manager settings, and attaches to no personal browser profile.
 
 ## Tools
 
-- `screenshot_capabilities`: backend/limit information only; no desktop query.
-- `screenshot_targets`: authorized Niri/KDE target IDs, optional PID filter.
-  Titles are omitted by default. Do not enumerate private windows implicitly.
-- `screenshot_capture`: explicit `web`, `code`, `window`, `screen` or `region`.
-  Returns private artifact metadata, not pixels.
-- `screenshot_read_capture`: metadata by default. Only explicit
-  `share_with_model=true` returns a selected PNG, optionally cropped, after image
-  input capability and data-sharing consent are checked.
+- `screenshot_capabilities`: reports available backends and limits without querying the desktop.
+- `screenshot_targets`: lists Niri or KDE window/output IDs (titles omitted by default) with an optional PID filter.
+- `screenshot_capture`: captures explicit `web`, `code`, `window`, `screen`, or `region` targets and returns private metadata, not pixels.
+- `screenshot_read_capture`: returns metadata by default, and returns a PNG (optionally cropped) only when `share_with_model=true` is passed explicitly.
 
-Start with `/skill:badwater-screenshot <approved capture task>` and its
-[mode reference](../pkgs/badwater-screenshot/references/capture.md).
-Headless web/code uses the screenshot-owned isolated Chromium/origin-mediation helper,
-not personal cookies/CDP. A fresh render is not an existing authenticated tab.
-Code mode renders at most 40 escaped source lines and records the source hash;
-viewport clipping is a gap, and the image does not prove code executed.
+Headless `web` and `code` modes run in the package's own isolated Chromium helper with no personal cookies or DevTools bridge. Code mode renders at most 40 escaped source lines and records the file hash.
 
-## GUI focus and privacy
+## GUI focus and storage
 
-Niri can capture an unfocused window by explicit ID without activation, but its
-native API also sets the clipboard: opt in separately or use no-clipboard
-output/region/headless capture. KDE uses Spectacle background/new-instance mode.
-An unfocused window requires `allow_focus=true`; the original window/desktop is
-saved, then restored in finally after normal success/failure. User focus changes
-are respected rather than overridden. Hard kills/closed windows can defeat
-restoration; private `focus-before.json` supports manual recovery.
+On Niri, capturing an unfocused window by ID does not change focus, but Niri's native API writes to the clipboard unless you opt in explicitly or use output/region/headless capture. On KDE, Spectacle runs in background mode; unfocused windows require `allow_focus=true`, save the previous focus state to `focus-before.json`, and restore it in `finally` unless the user changed focus first. Non-interactive coordinate regions fail on KDE rather than capturing the whole screen.
 
-Niri regions use grim directly. KDE noninteractive coordinate regions fail
-rather than first capturing a broader desktop. No focus-follows/new-window policy,
-window membership, shortcuts or compositor settings are changed. GUI operations
-are file-locked; headless operation needs no visible window or GUI session.
+Captures are saved as re-encoded PNGs with metadata receipts under `$XDG_STATE_HOME/badwater-screenshot/captures/<id>` (directories `0700`, files `0600`).
 
-## Evidence and validation
+## Check
 
-Captures live under `$XDG_STATE_HOME/badwater-screenshot/captures/<id>` (fallback
-`~/.local/state`). Directories `0700` / files `0600`, re-encoded PNGs, source/target/time/
-SHA/dimension receipts, no automatic cleanup or export. No arbitrary command or
-image-file reader is exposed. Publishing a capture needs approved documentation
-paths and pixel-content permission.
+```sh
+nix build .#checks.x86_64-linux.badwater-screenshot --no-link
+```
 
-The package uses Nix Python MCP/Pillow and managed Niri/grim/Spectacle/kdotool.
-MCP 1/2 import compatibility uses the single packaged SDK, not a runtime install.
-Tests cover 10 backend cases, native Pi stdio/skill/sharing lifecycle and synthetic
-isolated Chromium web/code captures. GUI command/focus behavior uses controlled
-fixtures and offline pinned CLI/API inspection—not a real personal-desktop
-acceptance claim. Real KDE/Niri GUI/device behavior remains a manual gate.
+Covers backend unit tests, Pi stdio MCP/skill loading, and synthetic headless Chromium web/code captures inside an isolated namespace. Live Niri/KDE desktop capture remains a manual check.
